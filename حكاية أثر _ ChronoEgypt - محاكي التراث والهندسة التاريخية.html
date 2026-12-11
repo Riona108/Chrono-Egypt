@@ -1,0 +1,3093 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حكاية أثر | ChronoEgypt - محاكي التراث والهندسة التاريخية</title>
+  <!-- خطوط عربية وأجنبية من Google Fonts مع بدائل آمنة للعمل Offline -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       1. المتغيرات والهوية البصرية الدافئة المستوحاة من التراث والبردي
+       ========================================================= */
+    :root {
+      --bg-obsidian: #0B1120;
+      --bg-navy: #121D33;
+      --bg-card: rgba(16, 26, 46, 0.88);
+      --gold-primary: #D4AF37;
+      --gold-light: #F6E7B4;
+      --gold-dark: #9A721C;
+      --papyrus-warm: #E8C97A;
+      --turquoise: #14B8A6;
+      --lapis-blue: #2563EB;
+      --terracotta: #C2410C;
+      --text-main: #F8FAFC;
+      --text-muted: #CBD5E1;
+      --border-gold: rgba(212, 175, 55, 0.36);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Cairo', 'Amiri', Tahoma, Arial, sans-serif;
+      background-color: var(--bg-obsidian);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      opacity: 1;
+    }
+
+    /* خلفية دافئة مستوحاة من التراث والبردي والنقوش الفرعونية */
+    .pharaonic-bg {
+      background-color: var(--bg-obsidian);
+      background-image:
+        radial-gradient(circle at 12% 14%, rgba(232, 201, 122, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 88% 82%, rgba(212, 175, 55, 0.12) 0%, transparent 48%),
+        radial-gradient(circle at 50% 50%, rgba(20, 184, 166, 0.05) 0%, transparent 65%),
+        url("data:image/svg+xml,%3Csvg width='96' height='96' viewBox='0 0 96 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-opacity='0.075' stroke-width='1.1'%3E%3Cpolygon points='48,8 88,48 48,88 8,48'/%3E%3Ccircle cx='48' cy='48' r='14'/%3E%3Cpath d='M48,22 L48,74 M32,40 L64,40'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* =========================================================
+       2. الزخارف الفرعونية المتحركة في الخلفية
+       ========================================================= */
+    .bg-ornaments {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .ornament-horus-top {
+      position: absolute;
+      top: 78px;
+      left: 20px;
+      width: 112px;
+      height: 76px;
+      opacity: 0.28;
+      pointer-events: none;
+      animation: horusPulse 4.5s ease-in-out infinite;
+    }
+
+    .ornament-lotus-bottom {
+      position: absolute;
+      bottom: 42px;
+      right: 20px;
+      width: 108px;
+      height: 108px;
+      opacity: 0.24;
+      pointer-events: none;
+      animation: floatGentle 5.5s ease-in-out infinite;
+    }
+
+    .ornament-cartouche-left {
+      position: absolute;
+      bottom: 62px;
+      left: 24px;
+      width: 66px;
+      height: 138px;
+      opacity: 0.2;
+      pointer-events: none;
+      animation: floatGentle 6s ease-in-out infinite reverse;
+    }
+
+    .ornament-hieroglyphs-right {
+      position: absolute;
+      top: 185px;
+      right: 16px;
+      width: 54px;
+      height: 170px;
+      opacity: 0.22;
+      pointer-events: none;
+      animation: floatGentle 5s ease-in-out infinite;
+    }
+
+    @keyframes horusPulse {
+      0%, 100% { transform: scale(1); opacity: 0.24; filter: drop-shadow(0 0 4px rgba(212,175,55,0.25)); }
+      50% { transform: scale(1.06); opacity: 0.42; filter: drop-shadow(0 0 14px rgba(212,175,55,0.65)); }
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+
+    /* =========================================================
+       3. ستارة الرمال المتساقطة (Overlay مؤقت لا يحجب النقرات أبداً)
+       ========================================================= */
+    #sand-transition-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none !important;
+      opacity: 0;
+      visibility: hidden;
+      display: none;
+      transition: opacity 0.2s ease;
+    }
+
+    #sand-transition-overlay.active {
+      display: block;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: none !important;
+    }
+
+    #sand-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none !important;
+    }
+
+    /* =========================================================
+       4. المكونات والأزرار والبطاقات
+       ========================================================= */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 17, 32, 0.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-gold);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.75rem 0;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #F6E7B4 0%, #D4AF37 55%, #9A721C 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.35);
+      transition: transform 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .brand-btn:hover .brand-icon {
+      transform: rotate(-5deg) scale(1.05);
+    }
+
+    .gold-text {
+      background: linear-gradient(135deg, #FFF4CC 0%, #D4AF37 55%, #B8860B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: var(--gold-light);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline-gold {
+      background: rgba(212, 175, 55, 0.12);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: var(--gold-light);
+      padding: 0.5rem 0.9rem;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .btn-outline-gold:hover {
+      background: rgba(212, 175, 55, 0.24);
+      border-color: var(--gold-primary);
+      transform: translateY(-1px);
+    }
+
+    .btn-gold-primary {
+      background: linear-gradient(135deg, #F5E6B8 0%, #D4AF37 45%, #B28218 100%);
+      color: #0B1120;
+      border: none;
+      padding: 0.88rem 1.5rem;
+      border-radius: 14px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(212, 175, 55, 0.35);
+      transition: all 0.28s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-gold-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.55);
+      filter: brightness(1.05);
+    }
+
+    .glass-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-gold);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      opacity: 1;
+    }
+
+    main {
+      position: relative;
+      z-index: 10;
+      flex-grow: 1;
+      padding: 1.5rem 0 2.5rem;
+      display: flex;
+      align-items: center;
+      opacity: 1;
+    }
+
+    .screen {
+      display: none;
+      width: 100%;
+      opacity: 1;
+    }
+
+    .screen.active {
+      display: block;
+      opacity: 1;
+      animation: screenFadeIn 0.35s ease forwards;
+    }
+
+    @keyframes screenFadeIn {
+      from { opacity: 0.4; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       5. واجهة البداية (Hero Screen)
+       ========================================================= */
+    .hero-box {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2.2rem 1.6rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      opacity: 1;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.15);
+      border: 1px solid rgba(212, 175, 55, 0.42);
+      color: var(--gold-light);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 1.15rem;
+    }
+
+    .hero-emblem {
+      width: 118px;
+      height: 86px;
+      margin: 0 auto 0.9rem;
+      animation: horusPulse 4s ease-in-out infinite;
+    }
+
+    .hero-title {
+      font-size: clamp(2.1rem, 5vw, 3.35rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 0.3rem;
+    }
+
+    .hero-subtitle {
+      font-family: 'Amiri', 'Cairo', serif;
+      font-size: clamp(1.15rem, 2.5vw, 1.65rem);
+      color: var(--gold-light);
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      line-height: 1.75;
+      max-width: 610px;
+      margin: 0 auto 1.65rem;
+    }
+
+    .input-group {
+      max-width: 470px;
+      margin: 0 auto;
+      text-align: right;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 0.45rem;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 0.9rem 1.1rem;
+      border-radius: 14px;
+      background: rgba(11, 17, 32, 0.94);
+      border: 1.5px solid rgba(212, 175, 55, 0.45);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      transition: all 0.25s ease;
+      margin-bottom: 0.95rem;
+    }
+
+    .name-input:focus {
+      outline: none;
+      border-color: var(--gold-primary);
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.22);
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 1.9rem;
+      padding-top: 1.35rem;
+      border-top: 1px solid rgba(212, 175, 55, 0.22);
+    }
+
+    .stat-item strong {
+      display: block;
+      font-size: 1.3rem;
+      color: var(--gold-primary);
+      font-weight: 900;
+    }
+
+    .stat-item span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================
+       6. شاشة الخريطة والمهمات الخمس
+       ========================================================= */
+    .map-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .map-grid {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    .map-panel {
+      padding: 1.25rem;
+      text-align: center;
+    }
+
+    @media (min-width: 960px) {
+      .map-panel {
+        position: sticky;
+        top: 84px;
+      }
+    }
+
+    .map-pin-pulse {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: pinPulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pinPulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.42); opacity: 0.25; }
+    }
+
+    .missions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .mission-card {
+      padding: 1.15rem 1.3rem;
+      border-radius: 20px;
+      background: rgba(16, 26, 46, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.32);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    @media (min-width: 640px) {
+      .mission-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .mission-card:hover {
+      border-color: var(--gold-primary);
+      transform: translateX(-3px);
+      background: rgba(24, 37, 64, 0.96);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .mission-card.completed {
+      border-color: rgba(20, 184, 166, 0.62);
+    }
+
+    .mission-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.16);
+      color: var(--gold-light);
+      border: 1px solid rgba(212, 175, 55, 0.36);
+    }
+
+    .mission-tag.done {
+      background: rgba(20, 184, 166, 0.18);
+      color: #5EEAD4;
+      border-color: rgba(20, 184, 166, 0.45);
+    }
+
+    /* =========================================================
+       7. شاشة المحاكاة والرسومات المتحركة
+       ========================================================= */
+    .sim-hud {
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .hud-meters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      flex-grow: 1;
+      max-width: 520px;
+    }
+
+    .meter-box {
+      background: rgba(11, 17, 32, 0.8);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 12px;
+      padding: 0.45rem 0.65rem;
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-bottom: 0.3rem;
+    }
+
+    .meter-track {
+      height: 6px;
+      background: #1E293B;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.45s ease;
+    }
+
+    .sim-body-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 960px) {
+      .sim-body-grid {
+        grid-template-columns: 5fr 7fr;
+      }
+    }
+
+    .stage-card {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stage-viewport {
+      width: 100%;
+      height: 290px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1.5px solid rgba(212, 175, 55, 0.36);
+      background: #080D19;
+      position: relative;
+    }
+
+    @keyframes explorerBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes headNod {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(-3deg); }
+      70% { transform: rotate(2.5deg); }
+    }
+
+    @keyframes artifactGlow {
+      0%, 100% { transform: translateY(0px) scale(1); filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.65)); }
+      50% { transform: translateY(-5px) scale(1.06); filter: drop-shadow(0 0 15px rgba(253, 224, 71, 0.95)); }
+    }
+
+    @keyframes eyeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    .anim-explorer-body {
+      animation: explorerBob 2.6s ease-in-out infinite;
+    }
+
+    .anim-explorer-head {
+      transform-origin: 75px 146px;
+      transform-box: fill-box;
+      animation: headNod 3.4s ease-in-out infinite;
+    }
+
+    .anim-artifact-hand {
+      transform-origin: 114px 148px;
+      transform-box: fill-box;
+      animation: artifactGlow 2.4s ease-in-out infinite;
+    }
+
+    .anim-eye {
+      transform-origin: center;
+      transform-box: fill-box;
+      animation: eyeBlink 4s infinite;
+    }
+
+    .story-card {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .narrative-box {
+      background: rgba(11, 17, 32, 0.68);
+      border-right: 4px solid var(--gold-primary);
+      padding: 1rem 1.15rem;
+      border-radius: 14px;
+      color: #F1F5F9;
+      font-size: 0.97rem;
+      line-height: 1.75;
+      margin-bottom: 1.25rem;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: right;
+      padding: 0.95rem 1.1rem;
+      border-radius: 16px;
+      background: rgba(11, 17, 32, 0.88);
+      border: 1.5px solid rgba(212, 175, 55, 0.34);
+      color: var(--text-main);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      transition: all 0.25s ease;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--gold-primary);
+      background: rgba(212, 175, 55, 0.14);
+      transform: translateX(-3px);
+    }
+
+    .choice-btn.selected-strategy {
+      border-color: #2DD4BF;
+      background: rgba(20, 184, 166, 0.18);
+    }
+
+    .choice-btn:disabled:not(.selected-strategy) {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    .choice-letter {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: rgba(212, 175, 55, 0.2);
+      border: 1px solid rgba(212, 175, 55, 0.5);
+      color: var(--gold-light);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .insight-panel {
+      margin-top: 1.25rem;
+      padding: 1.15rem;
+      border-radius: 18px;
+      background: rgba(20, 184, 166, 0.12);
+      border: 1.5px solid rgba(45, 212, 191, 0.45);
+      animation: screenFadeIn 0.35s ease;
+    }
+
+    /* =========================================================
+       8. شاشة تحليل القرارات واللقب المستحق
+       ========================================================= */
+    .analysis-wrapper {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 1.75rem;
+    }
+
+    .score-ring-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+      margin-bottom: 1.5rem;
+    }
+
+    .big-percent {
+      font-size: 3rem;
+      font-weight: 900;
+      line-height: 1;
+      margin: 0.4rem 0;
+    }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 1.2rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.26), rgba(20, 184, 166, 0.22));
+      border: 1.5px solid var(--gold-primary);
+      color: var(--gold-light);
+      font-weight: 800;
+      font-size: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(1, 1fr);
+      gap: 0.85rem;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .pillars-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .pillar-card {
+      background: rgba(11, 17, 32, 0.8);
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      border-radius: 16px;
+      padding: 0.9rem;
+    }
+
+    .decisions-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .decision-review-item {
+      background: rgba(11, 17, 32, 0.75);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      border-right: 4px solid #2DD4BF;
+      border-radius: 14px;
+      padding: 0.95rem 1.1rem;
+    }
+
+    /* =========================================================
+       9. شاشة الشهادة العرضية والنافذة المنبثقة والتذييل
+       ========================================================= */
+    .cert-screen-box {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .cert-canvas-frame {
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+      text-align: center;
+    }
+
+    #certificate-canvas {
+      width: 100%;
+      max-width: 900px;
+      height: auto;
+      border-radius: 16px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75);
+      border: 2px solid var(--gold-primary);
+      display: block;
+      margin: 0 auto;
+      background: #F4E1A6;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 17, 0.86);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-content {
+      max-width: 680px;
+      width: 100%;
+      padding: 1.75rem;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .status-toast {
+      margin-top: 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #5EEAD4;
+      min-height: 1.2rem;
+    }
+
+    footer {
+      position: relative;
+      z-index: 10;
+      border-top: 1px solid rgba(212, 175, 55, 0.2);
+      padding: 0.9rem 0;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: rgba(11, 17, 32, 0.78);
+    }
+  </style>
+</head>
+<body class="pharaonic-bg">
+
+  <!-- =========================================================
+       زخارف فرعونية متحركة في الخلفية (عين حورس + لوتس + خرطوش + رموز)
+       ========================================================= -->
+  <div class="bg-ornaments" aria-hidden="true">
+    <svg class="ornament-horus-top" viewBox="0 0 160 110">
+      <path d="M15,42 Q75,10 142,35" fill="none" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/>
+      <path d="M25,55 Q78,26 135,55 Q78,82 25,55 Z" fill="rgba(212,175,55,0.14)" stroke="#F5E6B8" stroke-width="3"/>
+      <circle cx="80" cy="54" r="14" fill="#2563EB" stroke="#D4AF37" stroke-width="2.5"/>
+      <circle cx="80" cy="54" r="6" fill="#0B1120"/>
+      <path d="M80,68 L80,92 L62,102" fill="none" stroke="#D4AF37" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M92,66 Q115,88 135,76 Q142,70 134,64" fill="none" stroke="#14B8A6" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+
+    <svg class="ornament-lotus-bottom" viewBox="0 0 120 120">
+      <path d="M60,18 C45,45 45,75 60,95 C75,75 75,45 60,18 Z" fill="rgba(20,184,166,0.28)" stroke="#D4AF37" stroke-width="2"/>
+      <path d="M60,95 C35,82 22,58 28,36 C45,48 54,68 60,95 Z" fill="rgba(212,175,55,0.24)" stroke="#F5E6B8" stroke-width="2"/>
+      <path d="M60,95 C85,82 98,58 92,36 C75,48 66,68 60,95 Z" fill="rgba(212,175,55,0.24)" stroke="#F5E6B8" stroke-width="2"/>
+      <rect x="42" y="95" width="36" height="8" rx="4" fill="#D4AF37"/>
+    </svg>
+
+    <svg class="ornament-cartouche-left" viewBox="0 0 80 170">
+      <rect x="14" y="10" width="52" height="142" rx="26" fill="rgba(212,175,55,0.1)" stroke="#D4AF37" stroke-width="3"/>
+      <line x1="8" y1="156" x2="72" y2="156" stroke="#D4AF37" stroke-width="4"/>
+      <circle cx="40" cy="40" r="10" fill="none" stroke="#F5E6B8" stroke-width="2"/>
+      <path d="M26,68 L54,68 M26,76 L54,76" stroke="#14B8A6" stroke-width="2.5"/>
+      <polygon points="40,92 52,115 28,115" fill="none" stroke="#D4AF37" stroke-width="2"/>
+      <path d="M40,122 L40,140 M33,129 L47,129" stroke="#F5E6B8" stroke-width="2.5"/>
+    </svg>
+
+    <svg class="ornament-hieroglyphs-right" viewBox="0 0 60 190">
+      <circle cx="30" cy="24" r="9" fill="none" stroke="#D4AF37" stroke-width="2.2"/>
+      <line x1="30" y1="33" x2="30" y2="56" stroke="#D4AF37" stroke-width="2.2"/>
+      <line x1="20" y1="40" x2="40" y2="40" stroke="#D4AF37" stroke-width="2.2"/>
+      <circle cx="30" cy="84" r="9" fill="#C2410C" opacity="0.85"/>
+      <line x1="14" y1="84" x2="46" y2="84" stroke="#2563EB" stroke-width="2.2"/>
+      <polygon points="30,112 44,136 16,136" fill="none" stroke="#14B8A6" stroke-width="2.2"/>
+      <path d="M20,162 Q30,152 40,162 Q30,172 20,162 Z" fill="#F5E6B8" opacity="0.85"/>
+    </svg>
+  </div>
+
+  <!-- =========================================================
+       ستارة الرمال المتساقطة (Overlay مؤقت لا يحجب النقرات)
+       ========================================================= -->
+  <div id="sand-transition-overlay" aria-hidden="true">
+    <canvas id="sand-canvas"></canvas>
+  </div>
+
+  <!-- =========================================================
+       الشريط العلوي (Header)
+       ========================================================= -->
+  <header>
+    <div class="container">
+      <div class="nav-bar">
+        <button type="button" class="brand-btn" onclick="transitionToScreen('landing-screen')">
+          <div class="brand-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#0B1120">
+              <path d="M12 2a4.5 4.5 0 0 0-4.5 4.5c0 2.1 1.8 4.2 3.5 5.6V14H7v2.5h4V22h2v-5.5h4V14h-4v-1.9c1.7-1.4 3.5-3.5 3.5-5.6A4.5 4.5 0 0 0 12 2zm0 2.3a2.2 2.2 0 0 1 2.2 2.2c0 1.2-1.1 2.6-2.2 3.6-1.1-1-2.2-2.4-2.2-3.6A2.2 2.2 0 0 1 12 4.3z"/>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size: 1.2rem; font-weight: 900; line-height: 1.1;" class="gold-text">حكاية أثر</div>
+            <div style="font-size: 0.7rem; color: var(--gold-light); letter-spacing: 1px;">CHRONO EGYPT</div>
+          </div>
+        </button>
+
+        <div class="nav-actions">
+          <button type="button" id="sound-btn" class="btn-outline-gold" onclick="toggleSound()">
+            <span id="sound-icon">🔊</span>
+            <span id="sound-text">الصوت مفعل</span>
+          </button>
+          <button type="button" class="btn-outline-gold" onclick="toggleAboutModal(true)">
+            <span>عن المشروع</span>
+            <span>🏛️</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       المحتوى الرئيسي (Main Screens)
+       ========================================================= -->
+  <main>
+    <div class="container">
+
+      <!-- 1. واجهة البداية (Hero Screen) -->
+      <section id="landing-screen" class="screen active">
+        <div class="glass-card hero-box">
+          <div class="hero-badge">
+            <span>🇪🇬</span>
+            <span>محاكاة تفاعلية للتراث والهندسة التاريخية المصرية</span>
+          </div>
+
+          <div class="hero-emblem">
+            <svg viewBox="0 0 180 120" width="100%" height="100%">
+              <path d="M20,44 Q85,8 160,36" fill="none" stroke="#D4AF37" stroke-width="5" stroke-linecap="round"/>
+              <path d="M30,60 Q90,26 150,60 Q90,92 30,60 Z" fill="rgba(212,175,55,0.16)" stroke="#F5E6B8" stroke-width="3.5"/>
+              <circle cx="90" cy="59" r="17" fill="#2563EB" stroke="#D4AF37" stroke-width="3"/>
+              <circle cx="90" cy="59" r="7.5" fill="#0B1120"/>
+              <circle cx="94" cy="55" r="2.5" fill="#FFFFFF"/>
+              <path d="M90,76 L90,104 L68,114" fill="none" stroke="#D4AF37" stroke-width="4" stroke-linecap="round"/>
+              <path d="M104,74 Q130,98 152,84 Q160,77 151,70" fill="none" stroke="#14B8A6" stroke-width="3.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <h1 class="hero-title gold-text">حكاية أثر</h1>
+          <p class="hero-subtitle">ChronoEgypt • محاكي التراث والهندسة التاريخية</p>
+          <p class="hero-desc">
+            عِش تجربة تفاعلية عبر 5 مهمات أثرية وتاريخية في مصر (20 موقفاً مدروساً). اتخذ قرارات هندسية وعلمية لحماية التراث المصري واكتشف تحليل استراتيجيتك ونسبة نجاحك واحصل على لقبك وشهادة تقدير عرضية عربية وإنجليزية.
+          </p>
+
+          <div class="input-group">
+            <label for="explorer-name" class="input-label">اسم اللاعب / المستكشف (اختياري — يُطبع على الشهادة):</label>
+            <input
+              type="text"
+              id="explorer-name"
+              class="name-input"
+              placeholder="اكتب اسمك هنا..."
+              value=""
+              maxlength="45"
+              onkeydown="if(event.key==='Enter') handleStartJourney()"
+            />
+            <button type="button" class="btn-gold-primary" style="width: 100%;" onclick="handleStartJourney()">
+              <span>ابدأ الرحلة</span>
+              <span>⬅️</span>
+            </button>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-item">
+              <strong>5 مهمات</strong>
+              <span>تاريخية وهندسية متكاملة</span>
+            </div>
+            <div class="stat-item">
+              <strong>20 موقفاً</strong>
+              <span>تحليل ذكي بدون إجابات خاطئة</span>
+            </div>
+            <div class="stat-item">
+              <strong>شهادة HD</strong>
+              <span>بالعرض عربية وإنجليزية</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. شاشة الخريطة والمهمات الخمس -->
+      <section id="map-screen" class="screen">
+        <div style="text-align: center; margin-bottom: 1.5rem;">
+          <div class="hero-badge" style="margin-bottom: 0.5rem;">
+            <span>🧭 المستكشف: <strong id="map-user-display" style="color: #FFF;">مستكشف التراث</strong></span>
+          </div>
+          <h2 class="gold-text" style="font-size: clamp(1.6rem, 4vw, 2.35rem); font-weight: 900;">خريطة المهمات الخمس في مصر</h2>
+          <p style="color: var(--text-muted); font-size: 0.92rem; max-width: 650px; margin: 0.35rem auto 0;">
+            اختر أي مهمة من الخريطة أو البطاقات لبدء المحاكاة التفاعلية في النوبة أو الجيزة أو شارع المعز أو الإسكندرية أو الأقصر.
+          </p>
+        </div>
+
+        <div class="map-grid">
+          <div class="glass-card map-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.8rem; color: var(--gold-light); font-weight: 700;">
+              <span>🗺️ خريطة المواقع الأثرية</span>
+              <span id="completed-count-badge" style="color: #5EEAD4;">المكتمل: 0 / 5</span>
+            </div>
+
+            <svg viewBox="0 0 340 370" style="width: 100%; max-width: 320px; height: auto;">
+              <path d="M0,0 L340,0 L340,48 Q250,60 175,46 Q95,35 0,52 Z" fill="rgba(37, 99, 235, 0.14)"/>
+              <path d="M245,98 L315,320 L340,320 L340,85 Z" fill="rgba(37, 99, 235, 0.14)"/>
+
+              <path d="M42,54 L178,48 L222,68 L245,98 L302,312 L62,312 L50,145 Z"
+                    fill="rgba(212, 175, 55, 0.13)" stroke="#D4AF37" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M222,68 L264,62 L248,110 Z"
+                    fill="rgba(212, 175, 55, 0.17)" stroke="#D4AF37" stroke-width="1.8"/>
+
+              <path d="M168,48 L182,76 L160,76 Z" fill="rgba(20, 184, 166, 0.4)"/>
+              <path d="M171,76 Q165,130 178,180 T192,250 T180,312"
+                    fill="none" stroke="#38BDF8" stroke-width="3.5" stroke-linecap="round" opacity="0.8"/>
+
+              <path d="M142,56 L176,84 L164,104 L190,224 L182,290"
+                    fill="none" stroke="#F5E6B8" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.75"/>
+
+              <!-- 4. الإسكندرية -->
+              <g style="cursor: pointer;" onclick="startMission('alexandria')">
+                <circle cx="142" cy="56" r="13" fill="#38BDF8" class="map-pin-pulse"/>
+                <circle cx="142" cy="56" r="6" fill="#7DD3FC" stroke="#0B1120" stroke-width="2"/>
+                <rect x="44" y="42" width="86" height="22" rx="6" fill="#0B1120" stroke="#38BDF8" stroke-width="1.2"/>
+                <text x="87" y="57" text-anchor="middle" fill="#BAE6FD" font-size="10" font-weight="bold">4. الإسكندرية</text>
+              </g>
+
+              <!-- 3. شارع المعز -->
+              <g style="cursor: pointer;" onclick="startMission('muizz')">
+                <circle cx="176" cy="84" r="13" fill="#14B8A6" class="map-pin-pulse"/>
+                <circle cx="176" cy="84" r="6" fill="#5EEAD4" stroke="#0B1120" stroke-width="2"/>
+                <rect x="190" y="72" width="98" height="22" rx="6" fill="#0B1120" stroke="#14B8A6" stroke-width="1.2"/>
+                <text x="239" y="87" text-anchor="middle" fill="#99F6E4" font-size="10" font-weight="bold">3. شارع المعز</text>
+              </g>
+
+              <!-- 2. الهرم الأكبر -->
+              <g style="cursor: pointer;" onclick="startMission('giza')">
+                <circle cx="164" cy="104" r="13" fill="#D4AF37" class="map-pin-pulse"/>
+                <circle cx="164" cy="104" r="6" fill="#FDE047" stroke="#0B1120" stroke-width="2"/>
+                <rect x="48" y="94" width="102" height="22" rx="6" fill="#0B1120" stroke="#D4AF37" stroke-width="1.2"/>
+                <text x="99" y="109" text-anchor="middle" fill="#FEF08A" font-size="10" font-weight="bold">2. الهرم الأكبر</text>
+              </g>
+
+              <!-- 5. الأقصر -->
+              <g style="cursor: pointer;" onclick="startMission('luxor')">
+                <circle cx="190" cy="224" r="13" fill="#F59E0B" class="map-pin-pulse"/>
+                <circle cx="190" cy="224" r="6" fill="#FBBF24" stroke="#0B1120" stroke-width="2"/>
+                <rect x="62" y="212" width="114" height="22" rx="6" fill="#0B1120" stroke="#F59E0B" stroke-width="1.2"/>
+                <text x="119" y="227" text-anchor="middle" fill="#FDE68A" font-size="10" font-weight="bold">5. الأقصر (توت)</text>
+              </g>
+
+              <!-- 1. أبو سمبل -->
+              <g style="cursor: pointer;" onclick="startMission('abusimbel')">
+                <circle cx="182" cy="290" r="14" fill="#10B981" class="map-pin-pulse"/>
+                <circle cx="182" cy="290" r="6.5" fill="#34D399" stroke="#0B1120" stroke-width="2"/>
+                <rect x="56" y="278" width="112" height="22" rx="6" fill="#0B1120" stroke="#10B981" stroke-width="1.4"/>
+                <text x="112" y="293" text-anchor="middle" fill="#6EE7B7" font-size="10" font-weight="bold">1. أبو سمبل (النوبة)</text>
+              </g>
+            </svg>
+          </div>
+
+          <div id="missions-cards-container" class="missions-list"></div>
+        </div>
+      </section>
+
+      <!-- 3. شاشة المحاكاة والرسومات المتحركة -->
+      <section id="simulation-screen" class="screen">
+        <div class="glass-card sim-hud">
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <button type="button" class="btn-outline-gold" onclick="transitionToScreen('map-screen')">↪ الخريطة</button>
+            <div>
+              <h2 id="sim-title" style="font-size: 1.05rem; font-weight: 800; color: var(--gold-light);">عنوان المهمة</h2>
+              <span id="sim-progress-text" style="font-size: 0.78rem; color: var(--text-muted);">الموقف 1 من 4</span>
+            </div>
+          </div>
+
+          <div class="hud-meters">
+            <div class="meter-box">
+              <div class="meter-top" style="color: #5EEAD4;">
+                <span>🏛️ الحفظ الأثري</span>
+                <span id="m-preservation-val">85%</span>
+              </div>
+              <div class="meter-track">
+                <div id="m-preservation-bar" class="meter-fill" style="width: 85%; background: linear-gradient(90deg, #14B8A6, #5EEAD4);"></div>
+              </div>
+            </div>
+
+            <div class="meter-box">
+              <div class="meter-top" style="color: #FDE047;">
+                <span>⚙️ الابتكار الهندسي</span>
+                <span id="m-engineering-val">85%</span>
+              </div>
+              <div class="meter-track">
+                <div id="m-engineering-bar" class="meter-fill" style="width: 85%; background: linear-gradient(90deg, #D97706, #FDE047);"></div>
+              </div>
+            </div>
+
+            <div class="meter-box">
+              <div class="meter-top" style="color: #7DD3FC;">
+                <span>⚡ كفاءة الموارد</span>
+                <span id="m-efficiency-val">85%</span>
+              </div>
+              <div class="meter-track">
+                <div id="m-efficiency-bar" class="meter-fill" style="width: 85%; background: linear-gradient(90deg, #2563EB, #7DD3FC);"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-body-grid">
+          <div class="glass-card stage-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; font-size: 0.78rem; color: var(--gold-light); font-weight: 700;">
+              <span id="stage-location">📍 موقع الأثر</span>
+              <span id="stage-era" style="background: rgba(212,175,55,0.16); padding: 0.15rem 0.55rem; border-radius: 6px;">الحقبة</span>
+            </div>
+
+            <div id="animated-stage-viewport" class="stage-viewport"></div>
+
+            <div style="margin-top: 0.65rem; text-align: center; font-size: 0.76rem; color: var(--text-muted);">
+              ✨ مستكشف مصري مبتسم يتحرك ويمسك بقطعة أثرية مميزة لكل مهمة • لا توجد إجابات خاطئة
+            </div>
+          </div>
+
+          <div class="glass-card story-card">
+            <div>
+              <h3 id="scene-heading" style="font-size: 1.25rem; font-weight: 900; color: var(--gold-light); margin-bottom: 0.75rem;">
+                عنوان الموقف
+              </h3>
+              <div id="scene-narrative" class="narrative-box"></div>
+              <div id="choices-container" class="choices-list"></div>
+            </div>
+
+            <div id="insight-panel" class="insight-panel" style="display: none;">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem;">
+                <span id="insight-strategy-badge" style="font-weight: 800; color: #5EEAD4; font-size: 0.92rem;"></span>
+                <span id="insight-efficiency-tag" style="background: rgba(11,17,32,0.85); color: #FDE047; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; border: 1px solid rgba(253,224,71,0.4);"></span>
+              </div>
+              <p id="insight-comment" style="font-size: 0.88rem; color: #F8FAFC; margin-bottom: 0.65rem; font-weight: 600;"></p>
+              <div style="background: rgba(11,17,32,0.85); padding: 0.75rem 0.9rem; border-radius: 12px; border: 1px solid rgba(212,175,55,0.3);">
+                <div style="font-size: 0.76rem; font-weight: 800; color: var(--gold-primary); margin-bottom: 0.2rem;">📜 إضاءة تاريخية وعلمية:</div>
+                <p id="insight-fact" style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.65;"></p>
+              </div>
+
+              <button type="button" id="next-step-btn" class="btn-gold-primary" style="width: 100%; margin-top: 0.9rem;" onclick="handleNextStep()">
+                <span>الموقف التالي</span>
+                <span>⬅️</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. شاشة تحليل القرارات ونسبة النجاح واللقب المستحق -->
+      <section id="analysis-screen" class="screen">
+        <div class="glass-card analysis-wrapper">
+          <div class="score-ring-card">
+            <span class="hero-badge" style="margin-bottom: 0.4rem;">📊 تقرير تحليل استراتيجياتك الأثرية</span>
+            <h2 style="font-size: 1.5rem; font-weight: 800; color: var(--gold-light);">
+              نسبة نجاح قراراتك في <span id="analysis-mission-name" style="color: #FFF;">المهمة</span>
+            </h2>
+            <div id="analysis-total-percent" class="big-percent gold-text">95%</div>
+            <p id="analysis-summary-desc" style="color: var(--text-muted); font-size: 0.92rem; max-width: 620px; line-height: 1.7;"></p>
+            <div class="rank-pill">
+              <span>👑 اللقب المستحق:</span>
+              <span id="analysis-earned-rank">كبير مهندسي الآثار الملكي</span>
+            </div>
+          </div>
+
+          <div class="pillars-grid">
+            <div class="pillar-card">
+              <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 800; color: #5EEAD4; margin-bottom: 0.4rem;">
+                <span>🏛️ دقة الحفظ الأثري</span>
+                <span id="pillar-pres-num">95%</span>
+              </div>
+              <div class="meter-track"><div id="pillar-pres-bar" class="meter-fill" style="width: 95%; background: #14B8A6;"></div></div>
+            </div>
+
+            <div class="pillar-card">
+              <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 800; color: #FDE047; margin-bottom: 0.4rem;">
+                <span>⚙️ الابتكار الهندسي</span>
+                <span id="pillar-eng-num">92%</span>
+              </div>
+              <div class="meter-track"><div id="pillar-eng-bar" class="meter-fill" style="width: 92%; background: #EAB308;"></div></div>
+            </div>
+
+            <div class="pillar-card">
+              <div style="display: flex; justify-content: space-between; font-size: 0.82rem; font-weight: 800; color: #7DD3FC; margin-bottom: 0.4rem;">
+                <span>⚡ كفاءة إدارة الموارد</span>
+                <span id="pillar-eff-num">90%</span>
+              </div>
+              <div class="meter-track"><div id="pillar-eff-bar" class="meter-fill" style="width: 90%; background: #3B82F6;"></div></div>
+            </div>
+          </div>
+
+          <h3 style="font-size: 1.05rem; font-weight: 800; color: var(--gold-light); margin-bottom: 0.75rem;">
+            🔍 سجل وتحليل اختياراتك في المواقف الأربعة:
+          </h3>
+          <div id="decisions-review-list" class="decisions-timeline"></div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center;">
+            <button type="button" class="btn-gold-primary" onclick="openCertificateScreen()">
+              <span>📜 عرض وتحميل شهادة التقدير العرضية</span>
+              <span>⬅️</span>
+            </button>
+            <button type="button" class="btn-outline-gold" style="padding: 0.85rem 1.25rem;" onclick="transitionToScreen('map-screen')">
+              <span>🗺️ العودة لخريطة المهمات</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. شاشة الشهادة العرضية (Landscape Certificate Screen) -->
+      <section id="certificate-screen" class="screen">
+        <div class="cert-screen-box">
+          <div style="text-align: center; margin-bottom: 1.25rem;">
+            <span class="hero-badge" style="margin-bottom: 0.4rem;">🏆 شهادة تقدير وتفوق أثري (تصميم عرضي Landscape)</span>
+            <h2 class="gold-text" style="font-size: clamp(1.5rem, 3.5vw, 2.2rem); font-weight: 900;">
+              مبارك لك يا <span id="cert-heading-name">مستكشف التراث</span>!
+            </h2>
+            <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 0.85rem;">
+              شهادة بالعرض بلون رملي دافئ مع أهرامات شفافة وعين حورس ورموز هيروغليفية ملونة متاحة بالعربية والإنجليزية.
+            </p>
+            <div style="display: inline-flex; gap: 0.5rem; background: rgba(11, 17, 32, 0.88); padding: 0.35rem; border-radius: 14px; border: 1px solid rgba(212, 175, 55, 0.42);">
+              <button type="button" id="cert-lang-ar-btn" class="btn-gold-primary" style="padding: 0.45rem 1rem; font-size: 0.85rem; border-radius: 10px;" onclick="setCertificateLanguage('ar')">
+                عربي
+              </button>
+              <button type="button" id="cert-lang-en-btn" class="btn-outline-gold" style="padding: 0.45rem 1rem; font-size: 0.85rem; border-radius: 10px;" onclick="setCertificateLanguage('en')">
+                English
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card cert-canvas-frame">
+            <canvas id="certificate-canvas" width="1200" height="800"></canvas>
+            <div id="cert-status-msg" class="status-toast"></div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.85rem; justify-content: center;">
+            <button type="button" class="btn-gold-primary" onclick="downloadCertificateHD()">
+              <span>📥 تحميل الشهادة كصورة PNG</span>
+            </button>
+            <button type="button" class="btn-outline-gold" style="padding: 0.85rem 1.25rem;" onclick="transitionToScreen('analysis-screen')">
+              <span>📊 العودة لتحليل القرارات</span>
+            </button>
+            <button type="button" class="btn-outline-gold" style="padding: 0.85rem 1.25rem;" onclick="transitionToScreen('map-screen')">
+              <span>🗺️ خوض مهمة أخرى</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- =========================================================
+       نافذة "عن المشروع" للجنة التحكيم (Modal)
+       ========================================================= -->
+  <div id="about-modal" class="modal-backdrop" onclick="if(event.target===this) toggleAboutModal(false)">
+    <div class="glass-card modal-content">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h3 class="gold-text" style="font-size: 1.35rem; font-weight: 900;">🏛️ عن المشروع — حكاية أثر (ChronoEgypt)</h3>
+        <button type="button" class="btn-outline-gold" onclick="toggleAboutModal(false)">✕ إغلاق</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 0.85rem; font-size: 0.88rem; line-height: 1.75; color: var(--text-muted);">
+        <div style="background: rgba(11,17,32,0.78); padding: 0.9rem; border-radius: 14px; border: 1px solid rgba(212,175,55,0.25);">
+          <strong style="color: var(--gold-light); display: block; margin-bottom: 0.25rem;">🎯 ملخص الفكرة والأثر التعليمي:</strong>
+          يحوّل تطبيق <strong>"حكاية أثر | ChronoEgypt"</strong> استكشاف التراث المصري إلى محاكاة تفاعلية عبر 5 مهمات (20 موقفاً)، مع تحليل إيجابي للقرارات وحساب نسبة النجاح واللقب المستحق وشهادة تقدير عرضية عربية وإنجليزية.
+        </div>
+
+        <div style="background: rgba(11,17,32,0.78); padding: 0.9rem; border-radius: 14px; border: 1px solid rgba(212,175,55,0.25);">
+          <strong style="color: #FDE047; display: block; margin-bottom: 0.3rem;">👩‍🎓 بيانات إعداد المشروع:</strong>
+          <ul style="padding-right: 1.25rem; list-style-type: disc;">
+            <li><strong style="color: #FFF;">الاسم:</strong> رودينا محمد خيري</li>
+            <li><strong style="color: #FFF;">المدرسة:</strong> مدرسة كفر المنصورة الرسمية للغات</li>
+            <li><strong style="color: #FFF;">رقم الهاتف:</strong> <span dir="ltr">01559294494</span></li>
+            <li><strong style="color: #FFF;">البريد الإلكتروني:</strong> <span dir="ltr">rm9348015@gmail.com</span></li>
+          </ul>
+        </div>
+
+        <div style="background: rgba(11,17,32,0.78); padding: 0.9rem; border-radius: 14px; border: 1px solid rgba(212,175,55,0.25);">
+          <strong style="color: #5EEAD4; display: block; margin-bottom: 0.25rem;">⚙️ التقنيات المستخدمة:</strong>
+          <ul style="padding-right: 1.25rem;">
+            <li>ملف HTML5/CSS3/JavaScript واحد مستقل بالكامل (100% Self-Contained).</li>
+            <li>رسومات متجهة متحركة SVG ومؤثرات صوتية مدمجة عبر Web Audio API داخل try/catch.</li>
+            <li>توليد وتصدير شهادات عرضية PNG عبر HTML5 Canvas API.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- التذييل -->
+  <footer>
+    <div class="container">
+      رودينا محمد خيري • مدرسة كفر المنصورة الرسمية للغات • <span dir="ltr">01559294494</span> • <span dir="ltr">rm9348015@gmail.com</span>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       منطق البرمجة والمحاكاة والرسم (JavaScript Engine)
+       ========================================================= -->
+  <script>
+    const state = {
+      explorerName: '',
+      currentMissionId: null,
+      sceneIndex: 0,
+      completedMissions: new Set(),
+      chosenStrategies: [],
+      metrics: {
+        preservation: 85,
+        engineering: 85,
+        efficiency: 85
+      },
+      soundEnabled: true,
+      audioCtx: null,
+      lastAnalysis: null,
+      certificateLang: 'ar',
+      transitionTimer: null
+    };
+
+    // دالة آمنة لإظهار الشاشة مباشرة دون أي حجب
+    function showScreenImmediate(screenId) {
+      try {
+        document.querySelectorAll('.screen').forEach(s => {
+          s.classList.remove('active');
+          s.style.display = 'none';
+        });
+        const target = document.getElementById(screenId);
+        if (target) {
+          target.classList.add('active');
+          target.style.display = 'block';
+          target.style.opacity = '1';
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        const fallback = document.getElementById('landing-screen');
+        if (fallback) {
+          fallback.style.display = 'block';
+          fallback.style.opacity = '1';
+        }
+      }
+    }
+
+    // رسم شخصية المستكشف المصري المبتسم المتحرك وهو يمسك بقطعة أثرية مميزة لكل مهمة
+    function renderExplorerCharacterSVG(artifactType) {
+      let artifactGraphic = '';
+      if (artifactType === 'nubian_statue') {
+        // تمثال / رمز نوبي أبو سمبل
+        artifactGraphic = `
+          <g class="anim-artifact-hand">
+            <circle cx="114" cy="148" r="18" fill="rgba(253, 224, 71, 0.24)"/>
+            <rect x="108" y="143" width="12" height="23" rx="4" fill="#FBBF24" stroke="#78350F" stroke-width="1.3"/>
+            <circle cx="114" cy="137" r="6" fill="#FDE047" stroke="#78350F" stroke-width="1.3"/>
+            <path d="M107,135 L121,135 L119,142 L109,142 Z" fill="#2563EB"/>
+          </g>`;
+      } else if (artifactType === 'pyramid_model') {
+        // نموذج هرم ذهبي
+        artifactGraphic = `
+          <g class="anim-artifact-hand">
+            <circle cx="114" cy="148" r="18" fill="rgba(253, 224, 71, 0.25)"/>
+            <polygon points="114,131 129,160 99,160" fill="#FDE047" stroke="#92400E" stroke-width="1.4"/>
+            <polygon points="114,131 129,160 118,160" fill="#D97706" opacity="0.55"/>
+          </g>`;
+      } else if (artifactType === 'muizz_lantern') {
+        // مشكاة / نحاس شارع المعز
+        artifactGraphic = `
+          <g class="anim-artifact-hand">
+            <circle cx="114" cy="148" r="19" fill="rgba(45, 212, 191, 0.25)"/>
+            <polygon points="114,131 124,144 121,161 107,161 104,144" fill="#FBBF24" stroke="#065F46" stroke-width="1.4"/>
+            <circle cx="114" cy="149" r="4.5" fill="#FFFBEB"/>
+          </g>`;
+      } else if (artifactType === 'papyrus_scroll') {
+        // لفافة بردي أثرية
+        artifactGraphic = `
+          <g class="anim-artifact-hand">
+            <circle cx="114" cy="148" r="18" fill="rgba(253, 224, 71, 0.24)"/>
+            <rect x="102" y="138" width="24" height="18" rx="3" fill="#FEF3C7" stroke="#B45309" stroke-width="1.4"/>
+            <ellipse cx="102" cy="147" rx="3.2" ry="9" fill="#D97706"/>
+            <ellipse cx="126" cy="147" rx="3.2" ry="9" fill="#D97706"/>
+            <line x1="108" y1="144" x2="120" y2="144" stroke="#92400E" stroke-width="1.3"/>
+            <line x1="108" y1="150" x2="119" y2="150" stroke="#92400E" stroke-width="1.3"/>
+          </g>`;
+      } else {
+        // قناع ذهبي فرعوني (توت عنخ آمون)
+        artifactGraphic = `
+          <g class="anim-artifact-hand">
+            <circle cx="114" cy="148" r="19" fill="rgba(253, 224, 71, 0.28)"/>
+            <path d="M104,136 L124,136 L126,158 L114,165 L102,158 Z" fill="#FDE047" stroke="#92400E" stroke-width="1.4"/>
+            <line x1="105" y1="142" x2="123" y2="142" stroke="#1D4ED8" stroke-width="2"/>
+            <line x1="105" y1="148" x2="123" y2="148" stroke="#1D4ED8" stroke-width="2"/>
+            <circle cx="110" cy="153" r="1.8" fill="#1E293B"/>
+            <circle cx="118" cy="153" r="1.8" fill="#1E293B"/>
+          </g>`;
+      }
+
+      return `
+        <g class="anim-explorer-body">
+          <ellipse cx="75" cy="248" rx="30" ry="6" fill="rgba(0,0,0,0.45)"/>
+          <path d="M52,175 Q75,168 98,175 L104,242 L46,242 Z" fill="#D97706" stroke="#78350F" stroke-width="1.5"/>
+          <path d="M66,174 L75,196 L84,174" fill="#FEF3C7"/>
+          <rect x="49" y="206" width="52" height="7" rx="2" fill="#78350F"/>
+          <rect x="70" y="205" width="10" height="9" rx="2" fill="#FDE047"/>
+          <path d="M94,180 Q112,182 114,162" fill="none" stroke="#FDBA74" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="114" cy="161" r="5" fill="#FDBA74"/>
+
+          <g class="anim-explorer-head">
+            <circle cx="75" cy="146" r="21" fill="#FDBA74" stroke="#9A3412" stroke-width="1.3"/>
+            <ellipse cx="75" cy="129" rx="29" ry="6" fill="#F5E6B8" stroke="#92400E" stroke-width="1.4"/>
+            <path d="M55,129 Q75,109 95,129 Z" fill="#E8C97A" stroke="#92400E" stroke-width="1.4"/>
+            <rect x="56" y="125" width="38" height="4" fill="#14B8A6"/>
+
+            <g class="anim-eye">
+              <circle cx="68" cy="144" r="2.6" fill="#1E293B"/>
+              <circle cx="82" cy="144" r="2.6" fill="#1E293B"/>
+            </g>
+            <circle cx="62" cy="150" r="3" fill="#FB7185" opacity="0.45"/>
+            <circle cx="88" cy="150" r="3" fill="#FB7185" opacity="0.45"/>
+            <path d="M67,152 Q75,161 83,152" fill="none" stroke="#7C2D12" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+
+          ${artifactGraphic}
+        </g>
+      `;
+    }
+
+    function buildStageArtwork(missionId) {
+      const backgrounds = {
+        abusimbel: `
+          <defs>
+            <linearGradient id="bgAbu" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1E3A8A"/>
+              <stop offset="100%" stop-color="#B45309"/>
+            </linearGradient>
+          </defs>
+          <rect width="420" height="260" fill="url(#bgAbu)"/>
+          <circle cx="340" cy="52" r="24" fill="#FDE047" opacity="0.9"/>
+          <polygon points="140,220 230,55 370,65 420,220" fill="#78350F"/>
+          <rect x="215" y="105" width="145" height="105" fill="#B45309" stroke="#FBBF24" stroke-width="1.5"/>
+          <rect x="230" y="130" width="20" height="70" rx="5" fill="#D97706"/>
+          <rect x="260" y="130" width="20" height="70" rx="5" fill="#D97706"/>
+          <rect x="295" y="130" width="20" height="70" rx="5" fill="#D97706"/>
+          <rect x="325" y="130" width="20" height="70" rx="5" fill="#D97706"/>
+          <path d="M0,215 Q120,205 240,215 T420,215 L420,260 L0,260 Z" fill="#0284C7" opacity="0.85"/>
+          ${renderExplorerCharacterSVG('nubian_statue')}
+        `,
+        giza: `
+          <defs>
+            <linearGradient id="bgGiza" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0F172A"/>
+              <stop offset="100%" stop-color="#92400E"/>
+            </linearGradient>
+          </defs>
+          <rect width="420" height="260" fill="url(#bgGiza)"/>
+          <circle cx="330" cy="48" r="22" fill="#FEF08A" opacity="0.9"/>
+          <polygon points="150,215 265,65 380,215" fill="#D97706" stroke="#FBBF24" stroke-width="1.2"/>
+          <polygon points="265,65 380,215 305,215" fill="#92400E" opacity="0.65"/>
+          <polygon points="275,215 345,115 415,215" fill="#B45309"/>
+          <path d="M0,212 Q160,198 420,214 L420,260 L0,260 Z" fill="#E8C97A"/>
+          ${renderExplorerCharacterSVG('pyramid_model')}
+        `,
+        muizz: `
+          <rect width="420" height="260" fill="#0F172A"/>
+          <circle cx="345" cy="46" r="18" fill="#FDE047" opacity="0.85"/>
+          <rect x="190" y="95" width="190" height="125" fill="#78350F" stroke="#D4AF37" stroke-width="1.5"/>
+          <path d="M235,95 A40,40 0 0,1 315,95 Z" fill="#B45309" stroke="#F5E6B8" stroke-width="1.5"/>
+          <rect x="335" y="42" width="18" height="178" fill="#92400E" stroke="#D4AF37" stroke-width="1.2"/>
+          <polygon points="332,42 344,20 356,42" fill="#FBBF24"/>
+          <rect x="215" y="120" width="55" height="50" rx="6" fill="#FDE047" opacity="0.3" stroke="#F5E6B8" stroke-width="1.5"/>
+          <path d="M0,218 L420,218 L420,260 L0,260 Z" fill="#1E293B"/>
+          ${renderExplorerCharacterSVG('muizz_lantern')}
+        `,
+        alexandria: `
+          <rect width="420" height="260" fill="#0B192C"/>
+          <path d="M0,195 Q110,182 220,195 T420,195 L420,260 L0,260 Z" fill="#0369A1"/>
+          <rect x="175" y="85" width="210" height="115" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+          <polygon points="165,85 280,45 395,85" fill="#D4AF37"/>
+          <rect x="195" y="95" width="14" height="95" fill="#E2E8F0"/>
+          <rect x="235" y="95" width="14" height="95" fill="#E2E8F0"/>
+          <rect x="275" y="95" width="14" height="95" fill="#E2E8F0"/>
+          <rect x="315" y="95" width="14" height="95" fill="#E2E8F0"/>
+          <rect x="355" y="95" width="14" height="95" fill="#E2E8F0"/>
+          ${renderExplorerCharacterSVG('papyrus_scroll')}
+        `,
+        luxor: `
+          <rect width="420" height="260" fill="#18120B"/>
+          <polygon points="130,220 225,52 325,220" fill="#92400E"/>
+          <polygon points="240,220 335,68 420,220" fill="#78350F"/>
+          <rect x="235" y="135" width="90" height="85" fill="#0B1120" stroke="#FBBF24" stroke-width="2.5"/>
+          <circle cx="280" cy="112" r="14" fill="#FDE047" opacity="0.85"/>
+          <path d="M0,218 L420,218 L420,260 L0,260 Z" fill="#D97706"/>
+          ${renderExplorerCharacterSVG('tut_mask')}
+        `
+      };
+
+      return `<svg viewBox="0 0 420 260" style="width:100%; height:100%; display:block;">${backgrounds[missionId] || ''}</svg>`;
+    }
+
+    // 5 مهمات كاملة × 4 مواقف = 20 موقفاً، بدون اختيارات خاطئة
+    const missionsDB = [
+      {
+        id: 'abusimbel',
+        title: '1. إنقاذ معابد أبو سمبل',
+        subtitle: 'النوبة، أسوان • 1964م',
+        badge: 'النوبة والتراث الهندسي',
+        summary: 'نقل معبدي رمسيس الثاني إلى هضبة مرتفعة لإنقاذهما من الغرق مع الحفاظ على ظاهرة تعامد الشمس.',
+        scenes: [
+          {
+            heading: 'الموقف 1: عزل المياه حول المعبد',
+            narrative: 'مياه بحيرة ناصر ترتفع بسرعة نحو واجهة معبد رمسيس الثاني. ما هي استراتيجيتك لبدء عملية الإنقاذ؟',
+            choices: [
+              {
+                text: 'بناء سد حديدي مؤقت عازل حول المعبد لتجفيف الموقع والعمل بأمان',
+                strategyName: 'استراتيجية العزل الهندسي المتكامل',
+                score: 98,
+                impact: { preservation: 98, engineering: 96, efficiency: 94 },
+                comment: 'اختيار مثالي يجمع بين أقصى درجات الأمان للأثر وتوفير بيئة عمل مستقرة للمهندسين.',
+                fact: 'بُني بالفعل سد مؤقت بطول 370 متراً لحماية المعبد من المياه طوال فترة التقطيع.'
+              },
+              {
+                text: 'العمل بنظام الورديات السريعة لتقطيع الواجهة قبل وصول المياه',
+                strategyName: 'استراتيجية التدخل السريع',
+                score: 88,
+                impact: { preservation: 86, engineering: 87, efficiency: 93 },
+                comment: 'استراتيجية سريعة توفر تكلفة السدود المؤقتة وتسرّع إنجاز المراحل الحيوية.',
+                fact: 'السرعة والدقة معاً كانتا عاملين حاسمين لحماية الحجر الرملي النوبي.'
+              },
+              {
+                text: 'حقن الصخور بمواد عازلة للماء أولاً ثم تفكيك الكتل تدريجياً',
+                strategyName: 'استراتيجية المعالجة الكيميائية الوقائية',
+                score: 92,
+                impact: { preservation: 95, engineering: 91, efficiency: 89 },
+                comment: 'رؤية علمية تحمي مسام الحجر الرملي من التآكل وتزيد صلابته أثناء النقل.',
+                fact: 'استخدم الخبراء مواد مقوية لتثبيت الصخور الهشة قبل تحريكها.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 2: تقطيع الصخر النوبي بدقة',
+            narrative: 'يجب تقسيم المعبد المنحوت في الجبل إلى كتل قابلة للنقل دون تشويه النقوش الملكية. كيف ستنفذ التقطيع؟',
+            choices: [
+              {
+                text: 'استخدام مناشير دقيقة وتقسيم المعبد إلى كتل مرقمة بخرائط مساحية',
+                strategyName: 'استراتيجية الدقة الجراحية المرقمة',
+                score: 99,
+                impact: { preservation: 99, engineering: 98, efficiency: 95 },
+                comment: 'أعلى درجات الدقة الأثرية! الفواصل الدقيقة جعلت المعبد يبدو كقطعة واحدة بعد التجميع.',
+                fact: 'تم ترقيم كل كتلة بدقة عالية لإعادتها إلى وضعها الأصلي دون أي خطأ.'
+              },
+              {
+                text: 'تقطيع المعبد إلى كتل متوازنة الحجم لتقليل عدد خطوط القطع',
+                strategyName: 'استراتيجية التوازن الإنشائي',
+                score: 90,
+                impact: { preservation: 91, engineering: 92, efficiency: 88 },
+                comment: 'تقلل الفواصل الظاهرة على التماثيل وتراعي قدرة الرافعات الميكانيكية.',
+                fact: 'رُوعي في حجم الكتل التوازن بين مقاومة الصخر وقدرة معدات الرفع.'
+              },
+              {
+                text: 'فصل التماثيل الرئيسية أولاً ونقلها في حاويات مبطنة بعناية',
+                strategyName: 'استراتيجية الأولوية للواجهة',
+                score: 93,
+                impact: { preservation: 94, engineering: 91, efficiency: 91 },
+                comment: 'تنظيم ذكي يضمن تأمين أهم العناصر الفنية للمعبد في المرحلة الأولى.',
+                fact: 'نُفذ مشروع إنقاذ آثار النوبة بتعاون دولي واسع بقيادة خبراء ومهندسين.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 3: تصميم الجبل الصناعي الجديد',
+            narrative: 'بعد رفع الكتل لأعلى، نريد إعادة الشكل الجبلي فوق المعبد دون تحميل سقفه بثقل زائد. ما هو ابتكارك؟',
+            choices: [
+              {
+                text: 'بناء قبة خرسانية مقواة فوق المعبد تحمل وزن الجبل الصناعي بالكامل',
+                strategyName: 'استراتيجية القبة الخرسانية الحاملة',
+                score: 98,
+                impact: { preservation: 98, engineering: 99, efficiency: 93 },
+                comment: 'إعجاز هندسي يضمن عدم انتقال أحمال القبة الجبلية إلى سقف المعبد الأثري.',
+                fact: 'تتحمل القبة الخرسانية أوزاناً ضخمة وتوفر استقراراً إنشائياً طويل الأمد.'
+              },
+              {
+                text: 'استخدام هياكل داعمة موزعة الأحمال مكسوة بطبقة صخرية تحاكي الجبل',
+                strategyName: 'استراتيجية توزيع الأحمال المتدرج',
+                score: 93,
+                impact: { preservation: 94, engineering: 93, efficiency: 91 },
+                comment: 'تشتت الضغط الرأسي وتحافظ على المظهر الطبيعي للجبل النوبي.',
+                fact: 'تُصمم الأسطح المائلة والمدرجة لتقليل تركيز الإجهادات على نقطة واحدة.'
+              },
+              {
+                text: 'دمج مواد خفيفة داعمة مع تغطية صخرية طبيعية متناسقة',
+                strategyName: 'استراتيجية الكتلة الخفيفة المستدامة',
+                score: 89,
+                impact: { preservation: 89, engineering: 91, efficiency: 94 },
+                comment: 'حل عملي يقلل الأحمال الميتة ويسرّع من وتيرة البناء والتشطيب.',
+                fact: 'التوازن بين خفة الوزن ومتانة الهيكل أساس مهم في الهندسة الإنشائية.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 4: الحفاظ على ظاهرة تعامد الشمس',
+            narrative: 'نريد ضبط محور المعبد الجديد لتتسلل الشمس وتضيء قدس الأقداس مرتين سنوياً. كيف ستضبط الزاوية؟',
+            choices: [
+              {
+                text: 'إجراء حسابات فلكية ومساحية دقيقة لضبط محور المعبد مع زاوية الشروق',
+                strategyName: 'استراتيجية المحاذاة الفلكية الدقيقة',
+                score: 99,
+                impact: { preservation: 99, engineering: 99, efficiency: 96 },
+                comment: 'دقة فلكية وهندسية مذهلة تحافظ على الظاهرة الفريدة لمعبد أبو سمبل.',
+                fact: 'تتعامد الشمس على قدس الأقداس في معبد رمسيس الثاني مرتين في العام.'
+              },
+              {
+                text: 'الاعتماد على القياسات المساحية الدقيقة للموقع الأصلي وتعديل الارتفاع',
+                strategyName: 'استراتيجية التطابق المساحي المباشر',
+                score: 91,
+                impact: { preservation: 92, engineering: 90, efficiency: 94 },
+                comment: 'نهج منضبط يحافظ على التوجه الأصلي ويختصر زمن الحسابات الميدانية.',
+                fact: 'القياسات الزاوية الدقيقة هي مفتاح نجاح إعادة تموضع المنشآت الفلكية.'
+              },
+              {
+                text: 'دراسة مسار أشعة الشمس عبر الممرات الداخلية وتوسيع زاوية النفاذ بدقة',
+                strategyName: 'استراتيجية تتبع المسار الضوئي',
+                score: 94,
+                impact: { preservation: 94, engineering: 95, efficiency: 92 },
+                comment: 'تحليل بصري ذكي يضمن وصول الضوء إلى عمق القاعات الداخلية.',
+                fact: 'تُبنى المعابد المصرية القديمة بعلاقات هندسية وفلكية مدروسة بعناية.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'giza',
+        title: '2. أسرار بناء الهرم الأكبر',
+        subtitle: 'هضبة الجيزة • العصر الفرعوني',
+        badge: 'الجيزة والهندسة الفرعونية',
+        summary: 'استكشاف هندسة الهرم الأكبر وضبط الاتجاهات ونقل الأحجار وحماية الغرف الداخلية.',
+        scenes: [
+          {
+            heading: 'الموقف 1: ضبط الاتجاهات بدقة هندسية',
+            narrative: 'نريد توجيه أضلاع قاعدة الهرم بدقة نحو الجهات الأصلية. ما هي طريقتك؟',
+            choices: [
+              {
+                text: 'رصد النجوم ليلاً بأدوات القياس والخيط الشاقولي لتحديد الشمال بدقة',
+                strategyName: 'استراتيجية الرصد النجمي الفلكي',
+                score: 98,
+                impact: { preservation: 98, engineering: 99, efficiency: 95 },
+                comment: 'دقة فلكية عالية تعكس براعة المصري القديم في علوم الفلك والهندسة.',
+                fact: 'اعتمد المصريون القدماء على النجوم والشمس في ضبط محاور المعابد والأهرامات.'
+              },
+              {
+                text: 'متابعة ظل عمود رأسي من الشروق إلى الغروب لتحديد الشرق والغرب',
+                strategyName: 'استراتيجية الهندسة الشمسية',
+                score: 93,
+                impact: { preservation: 93, engineering: 94, efficiency: 94 },
+                comment: 'أسلوب عملي واضح يعتمد على حركة الظل لتحديد المحاور المتعامدة.',
+                fact: 'تُعد الظلال من أقدم وأدق الوسائل الهندسية لقياس الزمن والاتجاهات.'
+              },
+              {
+                text: 'استخدام قنوات مياه أفقية لضبط استواء القاعدة وزواياها',
+                strategyName: 'استراتيجية التسوية الهيدروليكية',
+                score: 95,
+                impact: { preservation: 95, engineering: 95, efficiency: 91 },
+                comment: 'سطح الماء الساكن يمنح مستوى أفقياً شديد الدقة على مساحات واسعة.',
+                fact: 'استواء القاعدة شرط أساسي لاستقرار أي بناء حجري ضخم.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 2: تسهيل سحب الكتل الحجرية',
+            narrative: 'سحب الأحجار الثقيلة فوق الرمال يتطلب تقليل الاحتكاك. كيف ستتعامل مع المسار؟',
+            choices: [
+              {
+                text: 'ترطيب الرمال أمام الزلاجات بكمية مدروسة لتقليل مقاومة السحب',
+                strategyName: 'استراتيجية الفيزياء التطبيقية للرمال',
+                score: 98,
+                impact: { preservation: 96, engineering: 99, efficiency: 98 },
+                comment: 'فكرة فيزيائية ذكية تقلل الاحتكاك وتسهّل انزلاق الزلاجة بسلاسة.',
+                fact: 'الترطيب المعتدل للرمال يقلل الجهد المطلوب لسحب الأحمال الثقيلة.'
+              },
+              {
+                text: 'تمهيد مسار صاعد مائل ومستقر لنقل الكتل إلى المستويات العليا',
+                strategyName: 'استراتيجية المسارات المائلة المنظمة',
+                score: 92,
+                impact: { preservation: 92, engineering: 93, efficiency: 91 },
+                comment: 'تنظيم حركة النقل يرفع كفاءة فرق العمل ويحافظ على سلامة الأحجار.',
+                fact: 'تُعد المنحدرات من الوسائل الهندسية الكلاسيكية لرفع الأحمال الثقيلة.'
+              },
+              {
+                text: 'الاستعانة بالعتلات والروافع الخشبية لتوجيه الأحجار وتثبيتها',
+                strategyName: 'استراتيجية الميكانيكا والروافع',
+                score: 90,
+                impact: { preservation: 90, engineering: 92, efficiency: 89 },
+                comment: 'توظيف ذكي لمبدأ الرافعة لمضاعفة القوة وتسهيل المناورة.',
+                fact: 'تُستخدم الروافع لموازنة الأوزان الثقيلة وتحريكها بدقة.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 3: حماية الحجرات الداخلية من الضغط',
+            narrative: 'كيف ستصمم سقف الحجرات الداخلية لتحمّل وزن الطبقات الحجرية العلوية؟',
+            choices: [
+              {
+                text: 'إنشاء غرف تخفيف متتالية تعلوها أحجار مائلة لتوزيع الوزن جانبياً',
+                strategyName: 'استراتيجية غرف التخفيف وتشتيت الأحمال',
+                score: 99,
+                impact: { preservation: 99, engineering: 99, efficiency: 94 },
+                comment: 'تصميم إنشائي متقن يوزع الأحمال بعيداً عن منتصف السقف.',
+                fact: 'تُستخدم العقود والأسقف المائلة لتقليل الضغط المباشر على العوارض.'
+              },
+              {
+                text: 'استخدام أحجار صلبة عالية التحمل مع تدعيم الجدران الحاملة',
+                strategyName: 'استراتيجية المتانة الصخرية',
+                score: 90,
+                impact: { preservation: 91, engineering: 89, efficiency: 88 },
+                comment: 'اختيار خامات صلبة يعزز مقاومة الانضغاط على المدى الطويل.',
+                fact: 'يتميز الجرانيت بصلابة عالية ومقاومة كبيرة للضغوط.'
+              },
+              {
+                text: 'بناء سقف متدرج للداخل لتقليل المسافة الحرة بين الجدران',
+                strategyName: 'استراتيجية التدرج المعماري',
+                score: 94,
+                impact: { preservation: 95, engineering: 94, efficiency: 91 },
+                comment: 'تدرج الأحجار يقلل من طول العوارض المعرضة للانحناء.',
+                fact: 'تظهر براعة التدرج الحجري في الممرات والبهو الكبير داخل الهرم.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 4: إكساء الواجهة وصقلها',
+            narrative: 'كيف ستنهي الواجهة الخارجية للهرم لتكون متماسكة ومقاومة لعوامل الزمن؟',
+            choices: [
+              {
+                text: 'إكساء الواجهة بأحجار جيرية مصقولة متراصة بإحكام لتكوين سطح أملس',
+                strategyName: 'استراتيجية الكسوة المصقولة المتراصة',
+                score: 97,
+                impact: { preservation: 98, engineering: 96, efficiency: 93 },
+                comment: 'سطح متراص يحمي القلب الداخلي ويمنح الهرم شكلاً هندسياً واضحاً.',
+                fact: 'كانت الكسوة الخارجية تعكس ضوء الشمس وتعطي الهرم بريقاً مميزاً.'
+              },
+              {
+                text: 'استخدام مونة رابطة دقيقة لملء الفواصل ومنع تسرب الرطوبة والرمال',
+                strategyName: 'استراتيجية الإحكام والمونة التراثية',
+                score: 92,
+                impact: { preservation: 94, engineering: 91, efficiency: 92 },
+                comment: 'إحكام الفواصل يحافظ على استقرار الكتل ويمنع تخلخلها.',
+                fact: 'تساعد المونة الجيرية والجبسية على تماسك الأحجار لفترات طويلة.'
+              },
+              {
+                text: 'تتويج القمة بهريم مميز يعكس أشعة الشمس الأولى',
+                strategyName: 'استراتيجية التتويج الهندسي والرمزي',
+                score: 94,
+                impact: { preservation: 93, engineering: 94, efficiency: 90 },
+                comment: 'إضافة معمارية تبرز اكتمال الشكل الهرمي في أفق الصحراء.',
+                fact: 'يمثل الهرم رمزاً خالداً للهندسة المصرية القديمة.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'muizz',
+        title: '3. إحياء حِرف شارع المعز',
+        subtitle: 'القاهرة التاريخية • التراث الحرفي والمعماري',
+        badge: 'القاهرة وحِرف شارع المعز',
+        summary: 'حماية العمارة التراثية في شارع المعز وإحياء حِرف النحاس والخشب والزجاج والمشربية.',
+        scenes: [
+          {
+            heading: 'الموقف 1: حماية الأساسات من الرطوبة',
+            narrative: 'تؤثر الرطوبة على أساسات المباني التراثية في شارع المعز. ما هي خطوتك الأولى؟',
+            choices: [
+              {
+                text: 'تنظيم تصريف المياه وخفض الرطوبة الأرضية حول الأساسات التراثية',
+                strategyName: 'استراتيجية حماية الأساسات والرطوبة',
+                score: 98,
+                impact: { preservation: 99, engineering: 97, efficiency: 94 },
+                comment: 'حماية الأساسات خطوة أساسية لصون الجدران والزخارف العلوية.',
+                fact: 'تُعد السيطرة على الرطوبة والأملاح من أهم أولويات صيانة الآثار.'
+              },
+              {
+                text: 'ترميم الأحجار المتضررة بأحجار متوافقة مع الطابع المعماري الأصلي',
+                strategyName: 'استراتيجية التوافق الحجري',
+                score: 91,
+                impact: { preservation: 92, engineering: 90, efficiency: 92 },
+                comment: 'الحفاظ على تجانس المواد يمنع الإجهادات غير المتكافئة في الجدار.',
+                fact: 'اختيار مواد متوافقة يحافظ على سلامة النسيج المعماري التاريخي.'
+              },
+              {
+                text: 'تحسين التهوية المحيطة لتقليل تراكم الرطوبة حول الجدران',
+                strategyName: 'استراتيجية التهوية الوقائية',
+                score: 93,
+                impact: { preservation: 94, engineering: 93, efficiency: 91 },
+                comment: 'تحسين حركة الهواء يساعد في الحفاظ على جفاف الأسطح الحجرية.',
+                fact: 'تؤثر التهوية الجيدة إيجاباً على استقرار مواد البناء التراثية.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 2: إحياء التبريد الطبيعي والمشربية',
+            narrative: 'كيف ستوظف عناصر العمارة التقليدية في شارع المعز لتوفير مناخ داخلي لطيف؟',
+            choices: [
+              {
+                text: 'تفعيل الملقف الهوائي والمشربية الخشبية لتمرير الهواء وتلطيف الحرارة',
+                strategyName: 'استراتيجية العمارة البيئية الأصيلة',
+                score: 98,
+                impact: { preservation: 98, engineering: 98, efficiency: 99 },
+                comment: 'توظيف رائع للمشربية والملقف يجمع بين الجمال والراحة البيئية.',
+                fact: 'تُعد المشربية والملقف من أبرز حلول التبريد والتهوية في العمارة الإسلامية.'
+              },
+              {
+                text: 'إبراز الفناء الداخلي وعناصر الظل والماء لتلطيف الأجواء',
+                strategyName: 'استراتيجية التبريد التبخيري والظلال',
+                score: 94,
+                impact: { preservation: 95, engineering: 93, efficiency: 95 },
+                comment: 'الظلال والماء يخلقان بيئة معتدلة ومريحة داخل المبنى.',
+                fact: 'تساعد الأفنية الداخلية على تنظيم حركة الهواء وتقليل الحرارة.'
+              },
+              {
+                text: 'ترميم الزخارف الخشبية والمشربيات بأيدٍ حرفية متخصصة',
+                strategyName: 'استراتيجية صون الحِرف الخشبية',
+                score: 92,
+                impact: { preservation: 94, engineering: 90, efficiency: 92 },
+                comment: 'إشراك الحرفيين يحافظ على دقة التعشيق الخشبي دون مسامير.',
+                fact: 'تشتهر الحِرف التقليدية في القاهرة بدقة التفاصيل والزخارف الهندسية.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 3: صون حِرف النحاس والزخرفة',
+            narrative: 'نريد إحياء ورش النحاس والزخرفة في شارع المعز وتقديمها للزوار بأسلوب حي. ماذا تقترح؟',
+            choices: [
+              {
+                text: 'تخصيص مساحات عرض حية للحرفيين لشرح طرق النقش والتشكيل على النحاس',
+                strategyName: 'استراتيجية الحِرف الحية التفاعلية',
+                score: 97,
+                impact: { preservation: 96, engineering: 95, efficiency: 98 },
+                comment: 'تجربة حية تُعرّف الزوار والطلاب بقيمة الحِرفة المصرية الأصيلة.',
+                fact: 'يُعد النقش على النحاس من أعرق الحِرف المرتبطة بشارع المعز والجمالية.'
+              },
+              {
+                text: 'تنظيف القطع النحاسية والزخرفية بطرق آمنة تحفظ نقشها وتفاصيلها',
+                strategyName: 'استراتيجية الصيانة الدقيقة للزخارف',
+                score: 93,
+                impact: { preservation: 95, engineering: 92, efficiency: 92 },
+                comment: 'عناية دقيقة تحفظ التفاصيل الدقيقة وتمنع خدش السطح المزخرف.',
+                fact: 'تتطلب المعادن والزخارف التراثية أساليب تنظيف وصيانة متخصصة.'
+              },
+              {
+                text: 'ربط المنتجات الحرفية ببطاقات تعريفية تروي قصة كل زخرفة ورمز',
+                strategyName: 'استراتيجية السرد الثقافي للحِرفة',
+                score: 91,
+                impact: { preservation: 91, engineering: 90, efficiency: 94 },
+                comment: 'إضافة بطاقات تعريفية تعمّق الوعي الثقافي لدى الزوار.',
+                fact: 'تحمل الزخارف الهندسية والنباتية معاني جمالية وتاريخية غنية.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 4: تنظيم حركة المشاة والإضاءة التراثية',
+            narrative: 'كيف ستجعل شارع المعز وجهة ثقافية مريحة وآمنة للزوار في النهار والمساء؟',
+            choices: [
+              {
+                text: 'تنظيم مسارات المشاة وتوزيع إضاءة هادئة تبرز جمال الواجهات والمآذن',
+                strategyName: 'استراتيجية المشهد الحضري والإضاءة',
+                score: 98,
+                impact: { preservation: 97, engineering: 97, efficiency: 97 },
+                comment: 'إضاءة مدروسة ومسارات منظمة تمنح الشارع طابعاً مهيباً وآمناً.',
+                fact: 'تُبرز الإضاءة المعمارية المدروسة تفاصيل الواجهات دون إبهار مزعج.'
+              },
+              {
+                text: 'توفير لوحات إرشادية وخرائط للشارع توضح المعالم والحِرف المحيطة',
+                strategyName: 'استراتيجية الإرشاد الثقافي المنظم',
+                score: 93,
+                impact: { preservation: 92, engineering: 93, efficiency: 95 },
+                comment: 'تسهيل التنقل يجعل التجربة التعليمية والسياحية أكثر سلاسة.',
+                fact: 'يمتد شارع المعز بين باب الفتوح وباب زويلة ويضم معالم متنوعة.'
+              },
+              {
+                text: 'تنظيم جولات تعريفية للطلاب تركز على العمارة والحِرف التراثية',
+                strategyName: 'استراتيجية التعلم الميداني التراثي',
+                score: 94,
+                impact: { preservation: 94, engineering: 92, efficiency: 95 },
+                comment: 'ربط الطلاب بالواقع الميداني يعزز ارتباطهم بتراث بلدهم.',
+                fact: 'التعلم الميداني يرسّخ المفاهيم المعمارية والتاريخية لدى الطلاب.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'alexandria',
+        title: '4. استعادة نور مكتبة الإسكندرية',
+        subtitle: 'الإسكندرية • منارة العلم والمعرفة',
+        badge: 'الإسكندرية وصون المعرفة',
+        summary: 'حماية المخطوطات والبرديات من رطوبة البحر وتنظيم المعرفة وإحياء روح المنارة العلمية.',
+        scenes: [
+          {
+            heading: 'الموقف 1: حماية البرديات من رطوبة البحر',
+            narrative: 'كيف ستحمي لفائف البردي والمخطوطات من رطوبة الهواء الساحلي في الإسكندرية؟',
+            choices: [
+              {
+                text: 'توفير بيئة حفظ مستقرة ومضبوطة الحرارة والرطوبة مع عزل جيد للخزائن',
+                strategyName: 'استراتيجية الضبط المناخي لحفظ المخطوطات',
+                score: 98,
+                impact: { preservation: 99, engineering: 97, efficiency: 94 },
+                comment: 'استقرار البيئة المحيطة يحمي ألياف البردي والأحبار من التدهور.',
+                fact: 'تُعد الرطوبة والحرارة من أهم العوامل المؤثرة في حفظ الورق والبردي.'
+              },
+              {
+                text: 'حفظ اللفائف في حافظات واقية مناسبة وتنظيم رفوف جيدة التهوية',
+                strategyName: 'استراتيجية الحفظ الوقائي المنظم',
+                score: 93,
+                impact: { preservation: 94, engineering: 92, efficiency: 93 },
+                comment: 'تنظيم الحفظ يقلل تعرض المخطوطات للغبار والاحتكاك المباشر.',
+                fact: 'الحافظات المناسبة تطيل عمر المخطوطات وتسهل فحصها بأمان.'
+              },
+              {
+                text: 'فحص دوري لحالة المخطوطات وتوثيق أي تغير مبكر لمعالجته فوراً',
+                strategyName: 'استراتيجية الرصد والمتابعة الدورية',
+                score: 92,
+                impact: { preservation: 95, engineering: 90, efficiency: 91 },
+                comment: 'المتابعة المستمرة تكتشف أي ملاحظة مبكراً قبل تفاقمها.',
+                fact: 'الفحص الدوري أساس مهم في صيانة المقتنيات الثقافية.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 2: تنظيم وفهرسة العلوم والمعارف',
+            narrative: 'تضم المكتبة مؤلفات في الفلك والرياضيات والطب والأدب. كيف ستنظمها للباحثين؟',
+            choices: [
+              {
+                text: 'إعداد فهرس موضوعي وأبجدي واضح يربط كل كتاب بتخصصه ومؤلفه',
+                strategyName: 'استراتيجية الفهرسة والتصنيف المنهجي',
+                score: 99,
+                impact: { preservation: 96, engineering: 99, efficiency: 98 },
+                comment: 'تنظيم منهجي يسهّل الوصول السريع إلى المعلومة والبحث العلمي.',
+                fact: 'اشتهرت مكتبة الإسكندرية القديمة بجهود الفهرسة وتنظيم المعرفة.'
+              },
+              {
+                text: 'تخصيص أقسام معرفية متكاملة مع مراجع مساعدة وقواميس علمية',
+                strategyName: 'استراتيجية الأقسام المعرفية المتخصصة',
+                score: 94,
+                impact: { preservation: 93, engineering: 95, efficiency: 94 },
+                comment: 'تقسيم التخصصات يساعد الباحثين على مقارنة المصادر بسهولة.',
+                fact: 'جمعت الإسكندرية علماء وباحثين في مختلف فروع المعرفة.'
+              },
+              {
+                text: 'إنشاء نسخ محفوظة للمراجع النادرة لتقليل تداول النسخ الأصلية',
+                strategyName: 'استراتيجية حماية الأصل عبر النسخ',
+                score: 95,
+                impact: { preservation: 98, engineering: 93, efficiency: 92 },
+                comment: 'تقليل لمس النسخ الأصلية يحافظ عليها للأجيال القادمة.',
+                fact: 'الحد من التداول المباشر للأصول النادرة يحميها من التلف الميكانيكي.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 3: ترميم المخطوطات الهشة بدقة',
+            narrative: 'كيف ستتعامل مع مخطوطة أو بردية هشة لتتمكن من قراءتها وحفظها دون ضرر؟',
+            choices: [
+              {
+                text: 'استخدام تقنيات الفحص والتصوير الدقيقة قبل أي معالجة ملموسة',
+                strategyName: 'استراتيجية الفحص والتوثيق غير المتلف',
+                score: 98,
+                impact: { preservation: 99, engineering: 98, efficiency: 94 },
+                comment: 'الفحص الدقيق يحفظ تفاصيل النص حتى في الأجزاء الباهتة أو الهشة.',
+                fact: 'تساعد تقنيات التصوير المتقدمة على قراءة النصوص دون إجهاد الأثر.'
+              },
+              {
+                text: 'تدعيم الأجزاء المتفككة بمواد خفيفة ومناسبة قابلة للعكس علمياً',
+                strategyName: 'استراتيجية التدعيم العلمي القابل للعكس',
+                score: 93,
+                impact: { preservation: 95, engineering: 91, efficiency: 92 },
+                comment: 'مراعاة قابلية العكس معيار مهم في علم الترميم الحديث.',
+                fact: 'يحرص المرممون على استخدام مواد آمنة لا تضر بالأصل مستقبلاً.'
+              },
+              {
+                text: 'رقمنة الصفحات بدقة عالية لإتاحتها للبحث والدراسة بسهولة',
+                strategyName: 'استراتيجية الأرشفة الرقمية والمعرفية',
+                score: 95,
+                impact: { preservation: 96, engineering: 94, efficiency: 96 },
+                comment: 'الرقمنة تحفظ نسخة مرجعية واضحة وتوسّع دائرة الاستفادة العلمية.',
+                fact: 'تجمع الرقمنة بين حفظ التراث وسهولة إتاحة المعرفة للطلاب والباحثين.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 4: إحياء روح المنارة العلمية',
+            narrative: 'كيف ستجعل المكتبة منارة نابضة بالعلم والابتكار لطلاب اليوم والغد؟',
+            choices: [
+              {
+                text: 'توظيف الإضاءة الطبيعية المريحة وتوفير قاعات اطلاع ومختبرات معرفية',
+                strategyName: 'استراتيجية فضاء المعرفة والإضاءة',
+                score: 98,
+                impact: { preservation: 97, engineering: 98, efficiency: 97 },
+                comment: 'بيئة تعليمية مشرقة تشجع على القراءة والبحث والابتكار.',
+                fact: 'تُعرف مكتبة الإسكندرية الحديثة بتصميمها المعماري المستوحى من قرص الشمس.'
+              },
+              {
+                text: 'تنظيم مسابقات معرفية وورش بحثية لربط الشباب بالتاريخ العلمي',
+                strategyName: 'استراتيجية نشر الثقافة العلمية',
+                score: 94,
+                impact: { preservation: 93, engineering: 95, efficiency: 96 },
+                comment: 'تحفيز الطلاب على البحث يعيد للمكتبة دورها التنويري.',
+                fact: 'شهدت الإسكندرية إسهامات بارزة في الرياضيات والفلك والجغرافيا.'
+              },
+              {
+                text: 'ربط التراث العلمي المصري بالمعارف المعاصرة بأسلوب مبسط وجذاب',
+                strategyName: 'استراتيجية الجسر المعرفي',
+                score: 95,
+                impact: { preservation: 95, engineering: 95, efficiency: 95 },
+                comment: 'الربط بين الماضي والحاضر يجعل العلم أكثر إلهاماً وقرباً للطلاب.',
+                fact: 'تواصل الإسكندرية رسالتها الثقافية والعلمية كملتقى للمعرفة.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'luxor',
+        title: '5. حفظ كنوز مقبرة توت عنخ آمون',
+        subtitle: 'الأقصر، وادي الملوك • التراث الملكي',
+        badge: 'الأقصر وكنوز توت عنخ آمون',
+        summary: 'توثيق وحماية المقتنيات الذهبية والخشبية والفنية في مقبرة توت عنخ آمون وعرضها بأمان.',
+        scenes: [
+          {
+            heading: 'الموقف 1: توثيق المقتنيات قبل التحريك',
+            narrative: 'داخل المقبرة الملكية بالأقصر توجد قطع فنية دقيقة. ما هي خطوتك الأولى قبل نقل أي قطعة؟',
+            choices: [
+              {
+                text: 'توثيق موقع كل قطعة وتصويرها وتسجيل حالتها بدقة قبل تحريكها',
+                strategyName: 'استراتيجية التوثيق الأثري الدقيق',
+                score: 99,
+                impact: { preservation: 99, engineering: 97, efficiency: 95 },
+                comment: 'التوثيق الدقيق يحفظ السياق الأثري والمعلومة التاريخية لكل قطعة.',
+                fact: 'يُعد تسجيل مكان القطعة وحالتها خطوة أساسية في علم الآثار.'
+              },
+              {
+                text: 'قياس درجات الحرارة والرطوبة لضمان استقرار البيئة أثناء العمل',
+                strategyName: 'استراتيجية الاستقرار البيئي للمقبرة',
+                score: 95,
+                impact: { preservation: 97, engineering: 95, efficiency: 93 },
+                comment: 'مراقبة الظروف المحيطة تحمي المواد الحساسة من التغير المفاجئ.',
+                fact: 'تحتاج المقابر والمقتنيات الأثرية إلى متابعة بيئية دقيقة.'
+              },
+              {
+                text: 'إعداد خطة نقل منظمة حسب حساسية كل قطعة ونوع خامتها',
+                strategyName: 'استراتيجية التخطيط المرحلي الآمن',
+                score: 93,
+                impact: { preservation: 95, engineering: 92, efficiency: 94 },
+                comment: 'ترتيب الأولويات حسب الحساسية يقلل المخاطر أثناء التعامل.',
+                fact: 'تختلف متطلبات حفظ الذهب عن الخشب والمنسوجات والكتان.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 2: حماية الرقائق الذهبية والخشب',
+            narrative: 'كيف ستحافظ على القطع المذهبة والخشبية الهشة من التشقق أو انفصال الطبقات؟',
+            choices: [
+              {
+                text: 'تثبيت الأجزاء الهشة بأساليب ترميم متخصصة تحفظ بريق الذهب ولون الخشب',
+                strategyName: 'استراتيجية الترميم الدقيق للقطع المذهبة',
+                score: 98,
+                impact: { preservation: 99, engineering: 97, efficiency: 93 },
+                comment: 'عناية فائقة تحفظ الحرفية الدقيقة للمقتنيات الملكية.',
+                fact: 'تتميز مقتنيات توت عنخ آمون بدقة الصناعة وتنوع الخامات.'
+              },
+              {
+                text: 'فحص القطع بأدوات غير متلفة لمعرفة نقاط الضعف الداخلية',
+                strategyName: 'استراتيجية الفحص غير المتلف',
+                score: 95,
+                impact: { preservation: 96, engineering: 98, efficiency: 91 },
+                comment: 'اكتشاف نقاط الضعف مسبقاً يجعل التعامل مع القطعة أكثر أماناً.',
+                fact: 'تساعد الفحوصات العلمية الحديثة على فهم تركيب القطع الأثرية.'
+              },
+              {
+                text: 'دعم القطع الخشبية بوسائد ناعمة متوافقة مع شكلها أثناء الحركة',
+                strategyName: 'استراتيجية الدعم الميكانيكي اللطيف',
+                score: 92,
+                impact: { preservation: 94, engineering: 91, efficiency: 93 },
+                comment: 'الدعم المتوازن يمنع الضغط غير المنتظم على الأجزاء الدقيقة.',
+                fact: 'توزيع نقاط الدعم يقلل إجهاد المواد الهشة أثناء النقل.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 3: تأمين نقل القناع والمقتنيات',
+            narrative: 'كيف ستؤمّن نقل القناع الذهبي والقطع الثمينة لحمايتها من الصدمات والاهتزازات؟',
+            choices: [
+              {
+                text: 'استخدام صناديق مبطنة ومخصصة تمتص الصدمات وتثبت القطعة بإحكام',
+                strategyName: 'استراتيجية التغليف الماص للصدمات',
+                score: 99,
+                impact: { preservation: 99, engineering: 98, efficiency: 95 },
+                comment: 'تغليف مدروس يوفر حماية عالية ضد الاهتزاز والصدمات.',
+                fact: 'يُعد القناع الذهبي من أشهر الروائع الفنية في الحضارة المصرية.'
+              },
+              {
+                text: 'مرافقة فريق متخصص في الترميم والسلامة طوال مسار النقل',
+                strategyName: 'استراتيجية المرافقة العلمية المتكاملة',
+                score: 94,
+                impact: { preservation: 96, engineering: 92, efficiency: 94 },
+                comment: 'وجود المختصين يضمن استجابة فورية ومنضبطة في كل مرحلة.',
+                fact: 'التنسيق بين فرق الآثار والترميم والسلامة يضمن نقل القطع بأمان.'
+              },
+              {
+                text: 'اختيار مسار ممهد ومستقر لتقليل الاهتزازات قدر الإمكان',
+                strategyName: 'استراتيجية المسار الآمن منخفض الاهتزاز',
+                score: 93,
+                impact: { preservation: 94, engineering: 94, efficiency: 93 },
+                comment: 'اختيار المسار المناسب يقلل الإجهاد الواقع على القطع.',
+                fact: 'تقليل الاهتزازات عنصر مهم في نقل المقتنيات الحساسة.'
+              }
+            ]
+          },
+          {
+            heading: 'الموقف 4: العرض المتحفي وحفظ الأثر للأجيال',
+            narrative: 'كيف ستعرض هذه الكنوز للجمهور بحيث يراها الجميع بوضوح وتبقى محفوظة لقرون؟',
+            choices: [
+              {
+                text: 'عرضها في فتارين آمنة ومضاءة بعناية مع شرح تاريخي مبسط لكل قطعة',
+                strategyName: 'استراتيجية العرض المتحفي الآمن والتعليمي',
+                score: 99,
+                impact: { preservation: 99, engineering: 98, efficiency: 97 },
+                comment: 'جمع مثالي بين الحماية المتحفية وإثراء معرفة الزائر.',
+                fact: 'تُعرض كنوز توت عنخ آمون لتعريف العالم بفنون مصر القديمة وحضارتها.'
+              },
+              {
+                text: 'إضافة وسائل شرح تفاعلية توضح قصة اكتشاف المقبرة وتفاصيل الصناعة',
+                strategyName: 'استراتيجية السرد المتحفي التفاعلي',
+                score: 95,
+                impact: { preservation: 94, engineering: 96, efficiency: 96 },
+                comment: 'تقديم المعلومة بأسلوب تفاعلي يجعل الزيارة أكثر متعة وفائدة.',
+                fact: 'اكتُشفت مقبرة توت عنخ آمون في وادي الملوك بالأقصر عام 1922م.'
+              },
+              {
+                text: 'الحفاظ على استقرار بيئة العرض ومراقبتها باستمرار لحماية الأثر',
+                strategyName: 'استراتيجية الاستدامة المتحفية',
+                score: 96,
+                impact: { preservation: 98, engineering: 95, efficiency: 95 },
+                comment: 'الاستمرارية في المراقبة تضمن بقاء الكنوز بحالة ممتازة.',
+                fact: 'حماية التراث للأجيال القادمة مسؤولية علمية وثقافية مستمرة.'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // نظام صوتي آمن داخل try/catch لا يعطل أي متصفح
+    function initAudio() {
+      try {
+        if (!state.audioCtx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) state.audioCtx = new AudioCtx();
+        }
+        if (state.audioCtx && state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume().catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function playSandWhooshSound() {
+      if (!state.soundEnabled) return;
+      try {
+        initAudio();
+        const ctx = state.audioCtx;
+        if (!ctx) return;
+
+        const duration = 0.55;
+        const bufferSize = Math.floor(ctx.sampleRate * duration);
+        const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+        }
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1300, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + duration);
+        filter.Q.value = 1.6;
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.08, ctx.currentTime + 0.15);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    function playChimeSound(isMajor = false) {
+      if (!state.soundEnabled) return;
+      try {
+        initAudio();
+        const ctx = state.audioCtx;
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+        const freqs = isMajor ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 783.99];
+        freqs.forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.07, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.32);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.34);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('sound-text').textContent = state.soundEnabled ? 'الصوت مفعل' : 'صامت';
+      if (state.soundEnabled) playChimeSound(false);
+    }
+
+    // ستارة الرمال المتساقطة كـ overlay مؤقت لا يحجب النقرات أبداً
+    function triggerSandTransition(onMidpointCallback) {
+      if (state.transitionTimer) {
+        clearTimeout(state.transitionTimer);
+        state.transitionTimer = null;
+      }
+
+      const overlay = document.getElementById('sand-transition-overlay');
+      const canvas = document.getElementById('sand-canvas');
+
+      if (!overlay || !canvas || !canvas.getContext) {
+        if (typeof onMidpointCallback === 'function') onMidpointCallback();
+        return;
+      }
+
+      try {
+        const ctx = canvas.getContext('2d');
+        const w = Math.max(window.innerWidth || 800, 320);
+        const h = Math.max(window.innerHeight || 600, 320);
+        canvas.width = w;
+        canvas.height = h;
+
+        overlay.style.pointerEvents = 'none';
+        overlay.classList.add('active');
+        playSandWhooshSound();
+
+        const particles = [];
+        const colors = ['#F6E7B4', '#E8C97A', '#D4AF37', '#C89D3C', '#FFF4CC'];
+        for (let i = 0; i < 180; i++) {
+          particles.push({
+            x: Math.random() * w,
+            y: -Math.random() * h * 0.5,
+            r: 1.8 + Math.random() * 3.4,
+            vx: (Math.random() - 0.5) * 3,
+            vy: 13 + Math.random() * 14,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 0.75 + Math.random() * 0.25
+          });
+        }
+
+        let frame = 0;
+        const totalFrames = 30;
+        let switched = false;
+
+        // مؤقت أمان يضمن إخفاء الستارة وتنفيذ الانتقال حتى لو توقف requestAnimationFrame
+        state.transitionTimer = setTimeout(() => {
+          if (!switched) {
+            switched = true;
+            if (typeof onMidpointCallback === 'function') onMidpointCallback();
+          }
+          ctx.clearRect(0, 0, w, h);
+          overlay.classList.remove('active');
+        }, 750);
+
+        function stepSand() {
+          frame++;
+          ctx.clearRect(0, 0, w, h);
+
+          const progress = frame / totalFrames;
+          const curtainAlpha = Math.sin(progress * Math.PI) * 0.45;
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, `rgba(212, 175, 55, ${curtainAlpha * 0.55})`);
+          grad.addColorStop(0.5, `rgba(232, 201, 122, ${curtainAlpha})`);
+          grad.addColorStop(1, `rgba(154, 114, 28, ${curtainAlpha * 0.65})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = p.alpha * Math.sin(progress * Math.PI);
+            ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+
+          if (frame >= Math.floor(totalFrames / 2) && !switched) {
+            switched = true;
+            if (typeof onMidpointCallback === 'function') onMidpointCallback();
+          }
+
+          if (frame < totalFrames) {
+            requestAnimationFrame(stepSand);
+          } else {
+            if (state.transitionTimer) {
+              clearTimeout(state.transitionTimer);
+              state.transitionTimer = null;
+            }
+            ctx.clearRect(0, 0, w, h);
+            overlay.classList.remove('active');
+          }
+        }
+
+        requestAnimationFrame(stepSand);
+      } catch (e) {
+        overlay.classList.remove('active');
+        if (typeof onMidpointCallback === 'function') onMidpointCallback();
+      }
+    }
+
+    function transitionToScreen(screenId) {
+      triggerSandTransition(() => {
+        showScreenImmediate(screenId);
+      });
+    }
+
+    // واجهة البداية والانتقال للخريطة
+    function handleStartJourney() {
+      const input = document.getElementById('explorer-name');
+      const rawName = input ? input.value.trim() : '';
+      state.explorerName = rawName || 'مستكشف التراث';
+
+      const displayEl = document.getElementById('map-user-display');
+      if (displayEl) displayEl.textContent = state.explorerName;
+
+      renderMissionsCards();
+      transitionToScreen('map-screen');
+    }
+
+    function renderMissionsCards() {
+      const container = document.getElementById('missions-cards-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const badge = document.getElementById('completed-count-badge');
+      if (badge) badge.textContent = `المكتمل: ${state.completedMissions.size} / 5`;
+
+      missionsDB.forEach(m => {
+        const isDone = state.completedMissions.has(m.id);
+        const card = document.createElement('div');
+        card.className = `mission-card ${isDone ? 'completed' : ''}`;
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.onclick = () => startMission(m.id);
+        card.onkeydown = (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            startMission(m.id);
+          }
+        };
+
+        card.innerHTML = `
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.35rem;">
+              <span class="mission-tag ${isDone ? 'done' : ''}">
+                ${isDone ? '✅ مكتملة بنجاح' : `★ ${m.badge}`}
+              </span>
+              <span style="font-size: 0.76rem; color: var(--text-muted);">📍 ${m.subtitle}</span>
+            </div>
+            <h3 style="font-size: 1.08rem; font-weight: 800; color: #FFF; margin-bottom: 0.25rem;">${m.title}</h3>
+            <p style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.55;">${m.summary}</p>
+          </div>
+          <div style="flex-shrink: 0;">
+            <span class="btn-gold-primary" style="padding: 0.55rem 1rem; font-size: 0.84rem; border-radius: 12px;">
+              ${isDone ? 'إعادة المهمة' : 'ابدأ المهمة'} ⬅️
+            </span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // إدارة المحاكاة والمواقف
+    function startMission(missionId) {
+      const mission = missionsDB.find(m => m.id === missionId);
+      if (!mission) return;
+
+      state.currentMissionId = missionId;
+      state.sceneIndex = 0;
+      state.chosenStrategies = [];
+      state.metrics = { preservation: 85, engineering: 85, efficiency: 85 };
+
+      document.getElementById('sim-title').textContent = mission.title;
+      document.getElementById('stage-location').textContent = `📍 ${mission.subtitle.split('•')[0].trim()}`;
+      document.getElementById('stage-era').textContent = mission.subtitle.split('•')[1]?.trim() || 'مصر';
+
+      updateMetricsHUD();
+      renderSceneContent();
+      transitionToScreen('simulation-screen');
+    }
+
+    function updateMetricsHUD() {
+      const { preservation, engineering, efficiency } = state.metrics;
+      document.getElementById('m-preservation-val').textContent = `${preservation}%`;
+      document.getElementById('m-preservation-bar').style.width = `${preservation}%`;
+
+      document.getElementById('m-engineering-val').textContent = `${engineering}%`;
+      document.getElementById('m-engineering-bar').style.width = `${engineering}%`;
+
+      document.getElementById('m-efficiency-val').textContent = `${efficiency}%`;
+      document.getElementById('m-efficiency-bar').style.width = `${efficiency}%`;
+    }
+
+    function renderSceneContent() {
+      const mission = missionsDB.find(m => m.id === state.currentMissionId);
+      if (!mission) return;
+      const scene = mission.scenes[state.sceneIndex];
+      const total = mission.scenes.length;
+
+      document.getElementById('sim-progress-text').textContent = `الموقف ${state.sceneIndex + 1} من ${total}`;
+      document.getElementById('scene-heading').textContent = scene.heading;
+      document.getElementById('scene-narrative').textContent = scene.narrative;
+      document.getElementById('animated-stage-viewport').innerHTML = buildStageArtwork(mission.id);
+
+      document.getElementById('insight-panel').style.display = 'none';
+
+      const choicesContainer = document.getElementById('choices-container');
+      choicesContainer.innerHTML = '';
+
+      const letters = ['أ', 'ب', 'ج'];
+      scene.choices.forEach((choice, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'choice-btn';
+        btn.innerHTML = `
+          <span class="choice-letter">${letters[idx]}</span>
+          <span style="font-size: 0.92rem; font-weight: 700; line-height: 1.5; padding-top: 2px;">${choice.text}</span>
+        `;
+        btn.onclick = () => selectStrategy(idx);
+        choicesContainer.appendChild(btn);
+      });
+
+      const nextBtn = document.getElementById('next-step-btn');
+      if (state.sceneIndex === total - 1) {
+        nextBtn.innerHTML = `<span>عرض تحليل القرارات واللقب المستحق</span> <span>📊</span>`;
+      } else {
+        nextBtn.innerHTML = `<span>الانتقال للموقف التالي</span> <span>⬅️</span>`;
+      }
+    }
+
+    function selectStrategy(choiceIdx) {
+      const mission = missionsDB.find(m => m.id === state.currentMissionId);
+      if (!mission) return;
+      const scene = mission.scenes[state.sceneIndex];
+      const chosen = scene.choices[choiceIdx];
+      if (!chosen) return;
+
+      const allBtns = document.getElementById('choices-container').querySelectorAll('.choice-btn');
+      allBtns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === choiceIdx) b.classList.add('selected-strategy');
+      });
+
+      state.metrics.preservation = Math.round((state.metrics.preservation + chosen.impact.preservation) / 2);
+      state.metrics.engineering = Math.round((state.metrics.engineering + chosen.impact.engineering) / 2);
+      state.metrics.efficiency = Math.round((state.metrics.efficiency + chosen.impact.efficiency) / 2);
+      updateMetricsHUD();
+
+      state.chosenStrategies.push({
+        sceneHeading: scene.heading,
+        choiceText: chosen.text,
+        strategyName: chosen.strategyName,
+        score: chosen.score,
+        comment: chosen.comment
+      });
+
+      playChimeSound(false);
+
+      document.getElementById('insight-strategy-badge').textContent = `✨ ${chosen.strategyName}`;
+      document.getElementById('insight-efficiency-tag').textContent = `نسبة كفاءة القرار: ${chosen.score}%`;
+      document.getElementById('insight-comment').textContent = chosen.comment;
+      document.getElementById('insight-fact').textContent = chosen.fact;
+      document.getElementById('insight-panel').style.display = 'block';
+    }
+
+    function handleNextStep() {
+      const mission = missionsDB.find(m => m.id === state.currentMissionId);
+      if (!mission) return;
+
+      if (state.sceneIndex < mission.scenes.length - 1) {
+        triggerSandTransition(() => {
+          state.sceneIndex++;
+          renderSceneContent();
+        });
+      } else {
+        state.completedMissions.add(mission.id);
+        renderMissionsCards();
+        buildAndShowAnalysis();
+      }
+    }
+
+    // تحليل القرارات وحساب نسبة النجاح واللقب المستحق
+    function buildAndShowAnalysis() {
+      const mission = missionsDB.find(m => m.id === state.currentMissionId);
+      if (!mission) return;
+
+      const totalDecisions = Math.max(state.chosenStrategies.length, 1);
+      const avgScore = Math.round(
+        state.chosenStrategies.reduce((acc, item) => acc + item.score, 0) / totalDecisions
+      );
+
+      let earnedRank = 'مستكشف التراث المصري المبدع';
+      let earnedRankEn = 'Creative Egyptian Heritage Explorer';
+      let summaryDesc = 'أظهرت مرونة رائعة وذكاءً عملياً في الموازنة بين الحفظ الأثري والهندسة والكفاءة.';
+
+      if (avgScore >= 96) {
+        earnedRank = 'كبير مهندسي التراث والآثار الملكي';
+        earnedRankEn = 'Chief Royal Heritage & Antiquities Engineer';
+        summaryDesc = 'أداء متميز! جمعت قراراتك بين الدقة الأثرية والابتكار الهندسي لحماية التراث المصري.';
+      } else if (avgScore >= 92) {
+        earnedRank = 'حارس التراث المصري وخبير الصون';
+        earnedRankEn = 'Guardian of Egyptian Heritage & Conservation Expert';
+        summaryDesc = 'رؤية علمية متقنة تمنح الأولوية لحماية الأثر واستدامته مع توظيف عملي للأدوات.';
+      } else if (avgScore >= 88) {
+        earnedRank = 'مهندس الآثار المبتكر';
+        earnedRankEn = 'Innovative Antiquities Engineer';
+        summaryDesc = 'توازن جيد بين سرعة الإنجاز والحفاظ على الهوية التاريخية للموقع الأثري.';
+      }
+
+      const cleanTitle = mission.title.replace(/^\d+\.\s*/, '');
+      const missionEnTitles = {
+        abusimbel: 'Saving Abu Simbel Temples',
+        giza: 'Secrets of the Great Pyramid',
+        muizz: 'Reviving Al-Muizz Street Crafts',
+        alexandria: 'Restoring the Light of Alexandria Library',
+        luxor: 'Preserving Tutankhamun’s Tomb Treasures'
+      };
+
+      state.lastAnalysis = {
+        missionTitle: cleanTitle,
+        missionTitleEn: missionEnTitles[mission.id] || cleanTitle,
+        avgScore,
+        earnedRank,
+        earnedRankEn,
+        preservation: state.metrics.preservation,
+        engineering: state.metrics.engineering,
+        efficiency: state.metrics.efficiency
+      };
+
+      document.getElementById('analysis-mission-name').textContent = cleanTitle;
+      document.getElementById('analysis-total-percent').textContent = `${avgScore}%`;
+      document.getElementById('analysis-summary-desc').textContent = summaryDesc;
+      document.getElementById('analysis-earned-rank').textContent = earnedRank;
+
+      document.getElementById('pillar-pres-num').textContent = `${state.metrics.preservation}%`;
+      document.getElementById('pillar-pres-bar').style.width = `${state.metrics.preservation}%`;
+
+      document.getElementById('pillar-eng-num').textContent = `${state.metrics.engineering}%`;
+      document.getElementById('pillar-eng-bar').style.width = `${state.metrics.engineering}%`;
+
+      document.getElementById('pillar-eff-num').textContent = `${state.metrics.efficiency}%`;
+      document.getElementById('pillar-eff-bar').style.width = `${state.metrics.efficiency}%`;
+
+      const listEl = document.getElementById('decisions-review-list');
+      listEl.innerHTML = '';
+
+      state.chosenStrategies.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'decision-review-item';
+        div.innerHTML = `
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.3rem;">
+            <strong style="color: var(--gold-light); font-size: 0.92rem;">${idx + 1}. ${item.sceneHeading}</strong>
+            <span style="background: rgba(20,184,166,0.2); color: #5EEAD4; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800;">
+              ${item.strategyName} • ${item.score}%
+            </span>
+          </div>
+          <div style="color: #F8FAFC; font-size: 0.86rem; font-weight: 700; margin-bottom: 0.25rem;">اختيارك: ${item.choiceText}</div>
+          <div style="color: var(--text-muted); font-size: 0.8rem;">${item.comment}</div>
+        `;
+        listEl.appendChild(div);
+      });
+
+      playChimeSound(true);
+      transitionToScreen('analysis-screen');
+    }
+
+    // شهادة تقدير عرضية (Landscape) عربية وإنجليزية
+    function setCertificateLanguage(lang) {
+      state.certificateLang = lang === 'en' ? 'en' : 'ar';
+      const arBtn = document.getElementById('cert-lang-ar-btn');
+      const enBtn = document.getElementById('cert-lang-en-btn');
+
+      if (state.certificateLang === 'ar') {
+        arBtn.className = 'btn-gold-primary';
+        arBtn.style.cssText = 'padding: 0.45rem 1rem; font-size: 0.85rem; border-radius: 10px;';
+        enBtn.className = 'btn-outline-gold';
+        enBtn.style.cssText = 'padding: 0.45rem 1rem; font-size: 0.85rem; border-radius: 10px;';
+      } else {
+        enBtn.className = 'btn-gold-primary';
+        enBtn.style.cssText = 'padding: 0.45rem 1rem; font-size: 0.85rem; border-radius: 10px;';
+        arBtn.className = 'btn-outline-gold';
+        arBtn.style.cssText = 'padding: 0.45rem 1rem; font-size: 0.85rem; border-radius: 10px;';
+      }
+
+      drawLandscapePharaonicCertificate();
+      playChimeSound(false);
+    }
+
+    function openCertificateScreen() {
+      const displayName = state.explorerName || 'مستكشف التراث';
+      document.getElementById('cert-heading-name').textContent = displayName;
+      document.getElementById('cert-status-msg').textContent = '';
+      drawLandscapePharaonicCertificate();
+      playChimeSound(true);
+      transitionToScreen('certificate-screen');
+    }
+
+    // دالة مساعدة لرسم مستطيل بحواف دائرية مع دعم المتصفحات القديمة
+    function fillRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(x, y, w, h, r);
+      } else {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+      ctx.fill();
+    }
+
+    function strokeRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      if (typeof ctx.roundRect === 'function') {
+        ctx.roundRect(x, y, w, h, r);
+      } else {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+      ctx.stroke();
+    }
+
+    function drawLandscapePharaonicCertificate() {
+      const canvas = document.getElementById('certificate-canvas');
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext('2d');
+      const W = 1200;
+      const H = 800;
+      canvas.width = W;
+      canvas.height = H;
+
+      const isEn = state.certificateLang === 'en';
+      const explorerDisplay = state.explorerName || (isEn ? 'Heritage Explorer' : 'مستكشف التراث');
+
+      const info = state.lastAnalysis || {
+        missionTitle: 'إنقاذ معابد أبو سمبل',
+        missionTitleEn: 'Saving Abu Simbel Temples',
+        avgScore: 96,
+        earnedRank: 'كبير مهندسي التراث والآثار الملكي',
+        earnedRankEn: 'Chief Royal Heritage & Antiquities Engineer'
+      };
+
+      const todayStr = new Date().toLocaleDateString(isEn ? 'en-US' : 'ar-EG', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+      });
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. لون رملي دافئ (لون الأهرامات والبردي)
+      const sandGrad = ctx.createLinearGradient(0, 0, W, H);
+      sandGrad.addColorStop(0, '#FBF1D2');
+      sandGrad.addColorStop(0.5, '#F2DC9B');
+      sandGrad.addColorStop(1, '#E3C16E');
+      ctx.fillStyle = sandGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. أهرامات شفافة في الخلفية
+      ctx.save();
+      ctx.globalAlpha = 0.14;
+      ctx.beginPath();
+      ctx.moveTo(260, 680);
+      ctx.lineTo(540, 290);
+      ctx.lineTo(820, 680);
+      ctx.closePath();
+      ctx.fillStyle = '#9A6B19';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(540, 290);
+      ctx.lineTo(820, 680);
+      ctx.lineTo(630, 680);
+      ctx.closePath();
+      ctx.fillStyle = '#6B460B';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(680, 680);
+      ctx.lineTo(900, 360);
+      ctx.lineTo(1120, 680);
+      ctx.closePath();
+      ctx.fillStyle = '#8C5E14';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(110, 680);
+      ctx.lineTo(255, 470);
+      ctx.lineTo(400, 680);
+      ctx.closePath();
+      ctx.fillStyle = '#A6751E';
+      ctx.fill();
+
+      ctx.fillStyle = '#8C5E14';
+      ctx.fillRect(45, 680, W - 90, 75);
+      ctx.restore();
+
+      // 3. إطار فرعوني مزخرف بالألوان
+      ctx.strokeStyle = '#7C5312';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(28, 28, W - 56, H - 56);
+
+      ctx.strokeStyle = '#1D4ED8';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(42, 42, W - 84, H - 84);
+
+      const blockColors = ['#1D4ED8', '#0D9488', '#B45309', '#991B1B'];
+      for (let x = 52; x < W - 72; x += 28) {
+        ctx.fillStyle = blockColors[Math.floor(x / 28) % blockColors.length];
+        ctx.fillRect(x, 48, 20, 8);
+        ctx.fillRect(x, H - 56, 20, 8);
+      }
+
+      // 4. عين حورس ملونة في الأعلى
+      function drawColoredHorusEye(cx, cy, flip = false) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        if (flip) ctx.scale(-1, 1);
+
+        ctx.beginPath();
+        ctx.moveTo(-42, -14);
+        ctx.quadraticCurveTo(0, -34, 46, -18);
+        ctx.strokeStyle = '#1E3A8A';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-34, 0);
+        ctx.quadraticCurveTo(0, -20, 38, 0);
+        ctx.quadraticCurveTo(0, 20, -34, 0);
+        ctx.fillStyle = '#FFFDF5';
+        ctx.fill();
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(2, 0, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#0D9488';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(2, 0, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#1E1B18';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(2, 10);
+        ctx.lineTo(2, 28);
+        ctx.lineTo(-12, 35);
+        ctx.strokeStyle = '#991B1B';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(12, 9);
+        ctx.quadraticCurveTo(28, 25, 42, 16);
+        ctx.strokeStyle = '#1D4ED8';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      drawColoredHorusEye(135, 118, false);
+      drawColoredHorusEye(W - 135, 118, true);
+
+      // 5. رموز هيروغليفية ملونة على الجانبين
+      function drawHieroglyphColumn(xPos) {
+        ctx.save();
+        ctx.strokeStyle = '#0F766E';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(xPos, 240, 8, 11, 0, 0, Math.PI * 2);
+        ctx.moveTo(xPos, 251);
+        ctx.lineTo(xPos, 276);
+        ctx.moveTo(xPos - 11, 258);
+        ctx.lineTo(xPos + 11, 258);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(xPos, 320, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#B91C1C';
+        ctx.fill();
+        ctx.strokeStyle = '#1E3A8A';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(xPos - 22, 320);
+        ctx.lineTo(xPos + 22, 320);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#1D4ED8';
+        ctx.lineWidth = 2.5;
+        for (let row = 0; row < 3; row++) {
+          const y = 365 + row * 10;
+          ctx.beginPath();
+          ctx.moveTo(xPos - 16, y);
+          ctx.lineTo(xPos - 8, y - 5);
+          ctx.lineTo(xPos, y);
+          ctx.lineTo(xPos + 8, y - 5);
+          ctx.lineTo(xPos + 16, y);
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.moveTo(xPos, 420);
+        ctx.lineTo(xPos + 16, 446);
+        ctx.lineTo(xPos - 16, 446);
+        ctx.closePath();
+        ctx.fillStyle = '#92400E';
+        ctx.fill();
+
+        ctx.fillStyle = '#0D9488';
+        ctx.beginPath();
+        ctx.ellipse(xPos, 492, 6, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1D4ED8';
+        ctx.beginPath();
+        ctx.ellipse(xPos - 9, 495, 5, 12, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(xPos + 9, 495, 5, 12, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      drawHieroglyphColumn(92);
+      drawHieroglyphColumn(W - 92);
+
+      // 6. نصوص الشهادة بالعربية أو الإنجليزية
+      ctx.textAlign = 'center';
+      ctx.direction = isEn ? 'ltr' : 'rtl';
+
+      if (!isEn) {
+        ctx.fillStyle = '#78350F';
+        ctx.font = 'bold 22px Cairo, sans-serif';
+        ctx.fillText('منصة حكاية أثر (ChronoEgypt) للتراث والهندسة التاريخية', W / 2, 108);
+
+        ctx.fillStyle = '#451A03';
+        ctx.font = 'bold 58px Amiri, Cairo, serif';
+        ctx.fillText('شهادة تقدير وتفوق أثري', W / 2, 185);
+
+        ctx.strokeStyle = '#92400E';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(350, 210);
+        ctx.lineTo(850, 210);
+        ctx.stroke();
+
+        ctx.fillStyle = '#5C3A14';
+        ctx.font = 'bold 25px Cairo, sans-serif';
+        ctx.fillText('تُمنح هذه الشهادة بكل فخر وتقدير إلى المستكشف:', W / 2, 268);
+
+        ctx.fillStyle = 'rgba(255, 253, 245, 0.76)';
+        ctx.strokeStyle = '#92400E';
+        ctx.lineWidth = 3;
+        fillRoundedRect(ctx, 300, 295, 600, 82, 40);
+        strokeRoundedRect(ctx, 300, 295, 600, 82, 40);
+
+        ctx.fillStyle = '#1E1B18';
+        ctx.font = 'bold 46px Amiri, Cairo, serif';
+        ctx.fillText(explorerDisplay, W / 2, 352);
+
+        ctx.fillStyle = '#3E2712';
+        ctx.font = 'bold 24px Cairo, sans-serif';
+        ctx.fillText(`وذلك لاجتيازه بنجاح محاكاة: "${info.missionTitle}"`, W / 2, 432);
+
+        ctx.fillStyle = '#1E3A8A';
+        ctx.font = 'bold 25px Cairo, sans-serif';
+        ctx.fillText(`وتحقيقه نسبة نجاح في القرارات بلغت: ${info.avgScore}%`, W / 2, 478);
+
+        ctx.fillStyle = '#0F766E';
+        fillRoundedRect(ctx, 275, 508, 650, 56, 28);
+
+        ctx.fillStyle = '#FFFDF5';
+        ctx.font = 'bold 25px Cairo, sans-serif';
+        ctx.fillText(`اللقب المستحق: ${info.earnedRank}`, W / 2, 545);
+      } else {
+        ctx.fillStyle = '#78350F';
+        ctx.font = 'bold 20px Cairo, sans-serif';
+        ctx.fillText('CHRONO EGYPT • INTERACTIVE HERITAGE & HISTORY SIMULATION', W / 2, 108);
+
+        ctx.fillStyle = '#451A03';
+        ctx.font = 'bold 52px Amiri, Cairo, serif';
+        ctx.fillText('CERTIFICATE OF HERITAGE EXCELLENCE', W / 2, 185);
+
+        ctx.strokeStyle = '#92400E';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(320, 210);
+        ctx.lineTo(880, 210);
+        ctx.stroke();
+
+        ctx.fillStyle = '#5C3A14';
+        ctx.font = 'bold 23px Cairo, sans-serif';
+        ctx.fillText('This certificate is proudly presented to Explorer:', W / 2, 268);
+
+        ctx.fillStyle = 'rgba(255, 253, 245, 0.76)';
+        ctx.strokeStyle = '#92400E';
+        ctx.lineWidth = 3;
+        fillRoundedRect(ctx, 280, 295, 640, 82, 40);
+        strokeRoundedRect(ctx, 280, 295, 640, 82, 40);
+
+        ctx.fillStyle = '#1E1B18';
+        ctx.font = 'bold 40px Cairo, sans-serif';
+        ctx.fillText(explorerDisplay, W / 2, 350);
+
+        ctx.fillStyle = '#3E2712';
+        ctx.font = 'bold 23px Cairo, sans-serif';
+        ctx.fillText(`For completing the simulation: "${info.missionTitleEn}"`, W / 2, 432);
+
+        ctx.fillStyle = '#1E3A8A';
+        ctx.font = 'bold 24px Cairo, sans-serif';
+        ctx.fillText(`Achieving a decision success score of: ${info.avgScore}%`, W / 2, 478);
+
+        ctx.fillStyle = '#0F766E';
+        fillRoundedRect(ctx, 255, 508, 690, 56, 28);
+
+        ctx.fillStyle = '#FFFDF5';
+        ctx.font = 'bold 23px Cairo, sans-serif';
+        ctx.fillText(`Awarded Title: ${info.earnedRankEn}`, W / 2, 545);
+      }
+
+      // 7. الختم وبيانات المعدة في الأسفل
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(W / 2, 655, 52, 0, Math.PI * 2);
+      ctx.fillStyle = '#92400E';
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#1D4ED8';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(W / 2, 655, 42, 0, Math.PI * 2);
+      ctx.strokeStyle = '#FDE68A';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#FEF3C7';
+      ctx.font = 'bold 17px Cairo, sans-serif';
+      ctx.fillText(isEn ? 'ChronoEgypt' : 'حكاية أثر', W / 2, 650);
+      ctx.font = 'bold 12px Cairo, sans-serif';
+      ctx.fillText(isEn ? 'HERITAGE SEAL' : 'الختم الأثري', W / 2, 672);
+      ctx.restore();
+
+      if (!isEn) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#451A03';
+        ctx.font = 'bold 20px Cairo, sans-serif';
+        ctx.fillText(`تاريخ الإصدار: ${todayStr}`, W - 135, 645);
+        ctx.fillStyle = '#0F766E';
+        ctx.fillText(`نسبة النجاح: ${info.avgScore}%`, W - 135, 680);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#451A03';
+        ctx.font = 'bold 19px Cairo, sans-serif';
+        ctx.fillText('مدرسة كفر المنصورة الرسمية للغات', 135, 636);
+        ctx.fillStyle = '#1E3A8A';
+        ctx.fillText('إعداد: رودينا محمد خيري', 135, 666);
+        ctx.fillStyle = '#5C3A14';
+        ctx.font = 'bold 16px Cairo, sans-serif';
+        ctx.fillText('01559294494 • rm9348015@gmail.com', 135, 694);
+      } else {
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#451A03';
+        ctx.font = 'bold 19px Cairo, sans-serif';
+        ctx.fillText(`Date Issued: ${todayStr}`, 135, 645);
+        ctx.fillStyle = '#0F766E';
+        ctx.fillText(`Success Score: ${info.avgScore}%`, 135, 680);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#451A03';
+        ctx.font = 'bold 18px Cairo, sans-serif';
+        ctx.fillText('Kafr El-Mansoura Official Language School', W - 135, 636);
+        ctx.fillStyle = '#1E3A8A';
+        ctx.fillText('Created by: Rodina Mohamed Khairy', W - 135, 666);
+        ctx.fillStyle = '#5C3A14';
+        ctx.font = 'bold 15px Cairo, sans-serif';
+        ctx.fillText('01559294494 • rm9348015@gmail.com', W - 135, 694);
+      }
+    }
+
+    function downloadCertificateHD() {
+      const statusEl = document.getElementById('cert-status-msg');
+      try {
+        drawLandscapePharaonicCertificate();
+        const canvas = document.getElementById('certificate-canvas');
+        const dataUrl = canvas.toDataURL('image/png', 1.0);
+        const link = document.createElement('a');
+        const baseName = (state.explorerName || 'Heritage_Explorer').trim().replace(/\s+/g, '_');
+        const langSuffix = state.certificateLang === 'en' ? 'EN' : 'AR';
+        link.download = `Certificate_ChronoEgypt_${baseName}_${langSuffix}.png`;
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        playChimeSound(true);
+        if (statusEl) statusEl.textContent = '✅ تم تجهيز وتحميل الشهادة بصيغة PNG بنجاح!';
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = '⚠️ تعذر التحميل المباشر في هذا الإطار، يمكنك الضغط مطولاً على الشهادة واختيار حفظ الصورة.';
+        }
+      }
+    }
+
+    function toggleAboutModal(open) {
+      const modal = document.getElementById('about-modal');
+      if (!modal) return;
+      if (open) {
+        modal.classList.add('open');
+        playChimeSound(false);
+      } else {
+        modal.classList.remove('open');
+      }
+    }
+
+    // ضمان ظهور واجهة البداية فوراً وتجهيز العناصر دون أي تأخير أو حجب
+    window.addEventListener('DOMContentLoaded', () => {
+      showScreenImmediate('landing-screen');
+      renderMissionsCards();
+      drawLandscapePharaonicCertificate();
+    });
+  </script>
+</body>
+</html>
